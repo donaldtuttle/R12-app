@@ -34,6 +34,8 @@ Want to change the input instead? Choose **Inspect in BlackBox** and follow the 
 | [BlackBox](https://donaldtuttle.github.io/BlackBox-app/) | Native recordings, audits, Meter JSON, and other supported traces | Replay, fork, audit or inspect captured tokens |
 | [AI Meter](https://donaldtuttle.github.io/AI-Meter-app/) | Native simulator JSON, R12-local recordings and BlackBox-Meter traces | Replay simulation steps or recorded tokens and compare recall on the same inputs. Use the Windows recorder above for live capture. |
 
+**Which session do I have?** R¹² Simulator saves `qoft-simulator-session/v1` files. [State Dynamics Lab](https://donaldtuttle.github.io/state-dynamics-engine/simulator/) saves `state-dynamics-session/v2` files. In BlackBox, choose **R¹² & traces** for v1 or **State Dynamics** for v2. Each format uses its own replay rules.
+
 **Simulator to AI Meter** — Choose **Export JSON** in the simulator, then **Open JSON** in AI Meter and select the same `qosmos-r12-*.json` file. The replay opens at the last recorded step. Press **Play** to restart or move the slider to an earlier step to try **Disable recall after this step**. The simulator records twelve state values and events. Text and ranked token choices require a Meter recording.
 
 **Inspect in BlackBox** passes an in-memory file to the inspector. The simulator passes the entire baseline even when you are viewing an earlier step. AI Meter passes the original simulator session or the selected token baseline, including prompt and token details when recorded. To inspect a different run, export its JSON and choose **Load** in BlackBox. Navigation links alone carry no recording data.
