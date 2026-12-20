@@ -17,7 +17,7 @@ import sys
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
-VERSION = 1
+VERSION = 2
 VIEWS_START = '<script type="application/json" id="views">'
 
 
