@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DQMzjlHh7SwM1DPEZoswlqk2srb9K8K8bchs/t7spok='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e0SxocziKEbsrX2doMao5EvWZTB8+JllJqeJ3P4Rv2A='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>R¹² | Recall comparison</title>
 <style>
 *{box-sizing:border-box}body{background:#0b161d;color:#ebf5f6;font:16px/1.55 system-ui,sans-serif;margin:0}main{max-width:1000px;padding:32px 4%;margin:auto}small,label{font:13px/1.5 ui-monospace,monospace;color:#afc5cc}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:7px 0}b,.teal{color:#5fe0ca}.gold,#warning{color:#ffcb77}h2{font-size:18px;margin:6px 0}button,.btn{font:14px system-ui;cursor:pointer;display:inline-block;color:#daeeef;background:#21404b;border:1px solid #416776;padding:9px 14px;border-radius:7px}button:disabled{opacity:.4;cursor:default}.btn{background:#62ddc6;color:#12242b;font-weight:650}section{border:1px solid #28404c;border-radius:15px;background:#10242e;padding:18px;margin-top:14px}.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}input[type=range]{flex:1;min-width:120px;accent-color:#59d5bc}table{font-size:15px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}td,th{text-align:right;padding:7px;border-bottom:1px solid #2d4754}th:first-child,td:first-child{text-align:left}th{color:#acc6cc;font-size:14px}#source{overflow-wrap:anywhere}svg{width:100%;display:block}p{margin:8px 0}.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}footer{font-size:14px;color:#b7cbd2;margin:18px 0}#error{color:#ffb399}@media(max-width:680px){.charts{grid-template-columns:1fr;gap:0}td,th{padding:5px 3px;font-size:13px}section{padding:12px}}
@@ -1781,7 +1781,7 @@ $('reset').onclick=()=>load(syntheticMeter().runs[0].rows,'Synthetic demo')
 $('csv').onclick=()=>{
  const keys=['rho','reflexConf','stable','collapse','hit']
  let lines=[['step','cut_after',...keys.map(k=>k+'_on'),...keys.map(k=>k+'_off')],...on.map((z,i)=>[i,K,...keys.map(k=>z[k]),...keys.map(k=>off[i][k])])]
- let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.map(l=>l.join(',')).join('\r\n')],{type:'text/csv'}));link.download='R12-after-'+K+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.map(l=>l.join(',')).join('\r\n')],{type:'text/csv'}));link.download='R12-after-'+K+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
 }
 $('reset').onclick()
 </script></html>

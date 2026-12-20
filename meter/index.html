@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tgfNvoI/d1Bwj5eR2/N/5qgrAGr5DG8h9OssG4rL+Kw='; style-src 'unsafe-inline'; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'"><title>AI Meter · Live Replay</title>
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fUJwai2OXlV3GXc1wOGIZLGcCzVGQ3URnoZ2+0O6yOQ='; style-src 'unsafe-inline'; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'"><title>AI Meter · Live Replay</title>
 <style>
 body{background:#081417;color:#e4f3f0;font:16px/1.5 system-ui;margin:4vh auto;width:min(94%,1040px)}h1{font-size:30px;margin:5px 0}small,label{font:13px monospace;color:#9bb9bd}section{padding:18px;background:#102126;border:1px solid #284048;border-radius:15px;margin:14px 0}button,select,textarea{background:#0a171e;border:1px solid #35565d;color:inherit;border-radius:7px;padding:10px;font:inherit;margin:4px 0;max-width:100%}textarea{box-sizing:border-box;width:100%}button{cursor:pointer}button:disabled{opacity:.5}#go{background:#60e4bc;color:#082724;font-weight:700}#status{color:#ffd398}#cards{display:flex;flex-wrap:wrap;gap:24px}b{display:block;color:#6ae6c1;font:23px monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:270px;overflow:auto}svg{width:100%}#rank div{padding:4px;margin:4px;font:14px monospace;overflow-wrap:anywhere}#ex{float:right}
 .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#seek{accent-color:#60e4bc;flex:1;min-width:110px}#bb{color:#70eac6;margin-left:auto}#check{color:#b2d7ce;margin:6px 0}#pos,#diff{color:#ffd398;font:14px monospace;overflow-wrap:anywhere}#diff:not(:empty){margin:10px 0}
@@ -82,6 +82,10 @@ td,th{border-color:var(--line)}
 #rank.coordinates div{background:#101c22;margin:0}
 #out{overflow:auto;white-space:pre-wrap}
 #ex[hidden]{display:none}
+#saveActions:not([hidden]){display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-top:3px}
+#saveName{font:13px/1.45 var(--mono);color:#c0d7ce;overflow-wrap:anywhere}
+#retry{font-size:14px;padding:10px 0;text-underline-offset:3px}
+#saveFiles{font-size:13px}
 
 #blackboxPanel{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;inset:0;margin:0;padding:0;border:0;background:#090b0d;color:#dfebeb;border-radius:0;overflow:hidden}
 #blackboxPanel[open]{display:flex;flex-direction:column}
@@ -99,7 +103,12 @@ td,th{border-color:var(--line)}
 <button id=demo>Load synthetic demo</button><input id=file type=file accept=".json,application/json" hidden>
 <select id=which disabled aria-label="Recorded run"></select>
 <button id=bb disabled>Save BlackBox trace</button><button id="inspectBB" class="primary" hidden disabled title="Open this baseline in the local BlackBox view">Inspect in BlackBox</button></div>
-<div id=status role=alert></div><p id=check role=status>Open JSON for local replay.</p>
+<div id=status role=alert></div>
+<div id=saveActions hidden>
+ <span id=saveName></span>
+ <a id=retry>Download again</a>
+ <button type=button id=saveFiles hidden>Share / Save to Files</button>
+</div><p id=check role=status>Open JSON for local replay.</p>
 <div class=toolbar><button id=back disabled aria-label="Previous token">‹</button><button id=play disabled>Play</button><button id=forward disabled aria-label="Next token">›</button><input id=seek type=range min=0 max=0 value=0 disabled aria-label="Token position"><output id=pos>—</output></div>
 <div class=toolbar><button id=jump118>Go to step 118</button><button id=fork disabled>Disable recall after this step</button><button id=clear disabled>Clear comparison</button></div>
 <div id=diff></div>
@@ -1668,7 +1677,7 @@ function mode(isNative){
  nativeMode=isNative
  const labels={
   kind:'Local simulation playback',stateTitle:'SIMULATION STATE',choices:'12 STATE VALUES',
-  instructions:'Choose an earlier step to disable recall. The comparison keeps the same seed and inputs.',
+  instructions:'Choose an earlier step to disable recall. Save R¹² JSON keeps the original session. The comparison stays in Meter.',
   help:'Solid lines show the simulator baseline. Dashed lines show the comparison. P_Conf measures agreement with the self-model.',
   bb:'Save R¹² JSON',explanation:'Simulator exports contain state values and events. Open a Meter recording to see text and ranked token choices.'
  }
@@ -1678,9 +1687,9 @@ function mode(isNative){
  el('plot').setAttribute('aria-label','Coherence and self-model agreement through the selected step')
  el('ex').hidden=el('ex').disabled=isNative
 }
-function openSimulation(d){
+function openSimulation(d,bytes){
  const rows=NativeR12.open(d)
- resetPanel();mode(true);data=d;selected={rows}
+ resetPanel();mode(true);data=d;nativeBytes=bytes;selected={rows}
  const n=rows.length,recallEnabled=d.config.ablations.memory
  el('which').replaceChildren(new Option('R¹² · '+n+(n===1?' step':' steps'),'0'))
  el('which').disabled=true;el('jump118').disabled=n<=118;el('bb').disabled=false
@@ -1706,8 +1715,9 @@ function renderSimulation(r){
   return cell
  }))
 }
+function nativeName(){return 'qosmos-r12-'+data.frameCount+'-steps.json'}
 function nativeFile(){
- return {name:'qosmos-r12-'+data.frameCount+'-steps.json',json:JSON.stringify(data)}
+ return {name:nativeName(),json:JSON.stringify(data)}
 }
 
 const percent=x=>(100*x).toFixed(2)+'%'
@@ -1732,7 +1742,65 @@ function renderPlot(a,f){
  el('plot').innerHTML=[0,.5,1].map(v=>'<path d="M50 '+(310-v*277)+'h800" stroke="#305156"/><text x="0" y="'+(318-v*277)+'" fill="#abc" font-size="23">'+v+'</text>').join('')+['rho','reflexConf'].map((k,j)=>'<polyline fill="none" stroke-width="3" stroke="'+(j?'#bfa3ff':'#66e7be')+'" points="'+a.map((x,i)=>(50+800*i/Math.max(1,a.length-1))+','+(310-277*x.frame[k])).join(' ')+'"/>').join('')
  put('metrics','ρ '+f.rho.toFixed(4)+'　 P_Conf '+f.reflexConf.toFixed(4)+'　 Stable '+a.filter(x=>x.frame.stable).length+'/'+a.length+'　 Collapses '+a.filter(x=>x.frame.collapseTriggered).length)
 }
-el('ex').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='R12-local-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+// Keep an explicit retry link for browsers that suppress automatic downloads.
+// Only the active replay holds a file. No network, clipboard or local storage.
+let pendingSave=null, nativeBytes=null
+function clearSave(){
+ const link=el('retry')
+ if(pendingSave){
+  const previous=pendingSave.url
+  setTimeout(()=>URL.revokeObjectURL(previous),60000)
+ }
+ pendingSave=null
+ link.removeAttribute('href')
+ link.removeAttribute('download')
+ el('saveActions').hidden=true
+ el('saveFiles').hidden=true
+}
+function requestSave(make){
+ if(!selected||loading)return
+ pause()
+ clearSave()
+ try{
+  const {name,json,description}=make()
+  const file=new File([json],name,{type:'application/json'})
+  const url=URL.createObjectURL(file),link=el('retry')
+  pendingSave={url,file}
+  link.download=name
+  link.href=url
+  el('saveActions').hidden=false
+  put('saveName',name)
+  put('status',description+' Download requested.')
+  try{
+   el('saveFiles').hidden=!(navigator.share && navigator.canShare?.({files:[file]}))
+  }catch{ el('saveFiles').hidden=true }
+  link.click()
+ }catch{
+  put('status',pendingSave?'Use the download link below to save the file.':'Could not prepare this file. Your replay is still open.')
+ }
+}
+el('saveFiles').onclick=async()=>{
+ const item=pendingSave
+ if(!item)return
+ try{
+  await navigator.share({files:[item.file]})
+ }catch(error){
+  if(item===pendingSave)put('status',error?.name==='AbortError'?'Share sheet closed. The file is still available.':'Use the download link below to save the file.')
+ }
+}
+el('ex').onclick=()=>requestSave(()=>({
+ name:'R12-local-'+Date.now()+'.json',json:JSON.stringify(data),description:'Meter recording.'
+}))
+el('bb').onclick=()=>requestSave(()=>{
+ if(nativeMode)return {
+  name:nativeName(),json:nativeBytes,
+  description:'Original R¹² session · '+data.frameCount+' steps.'+(branch?' The recall comparison stays in Meter.':'')
+ }
+ const j=+el('which').value
+ return {name:'BlackBox-Meter-'+Date.now()+'-run'+(j+1)+'.json',
+  json:JSON.stringify(exportTrace(data,j)),description:'BlackBox trace · Run '+(j+1)+'.'}
+})
+
 let selected,computed,branch,playing,ix=0,cut=-1,loading=false
 const avg=v=>v.reduce((a,b)=>a+b,0)/v.length
 function equal(a,b){
@@ -1772,6 +1840,7 @@ function exportTrace(d,j){
 }
 function pause(){clearInterval(playing);playing=null;put('play','Play')}
 function resetPanel(){
+ clearSave();nativeBytes=null
  pause();selected=null;branch=null;cut=-1;computed=null;put('diff','');put('pos','—');el('seek').value=0
  for(let key of ['jump118','bb','play','seek','forward','back','fork','clear'])el(key).disabled=true
 }
@@ -1814,8 +1883,9 @@ el('file').onchange=async e=>{
  for(let k of ['open','demo'])el(k).disabled=true
  try{
  if(file.size>33554432)throw Error('Choose a JSON file no larger than 32 MiB.')
- let original=JSON.parse((await file.text()).replace(/^\uFEFF/,''))
- if(NativeR12.accepts(original))return openSimulation(original)
+ const bytes=await file.arrayBuffer()
+ const original=JSON.parse(new TextDecoder().decode(bytes))
+ if(NativeR12.accepts(original))return openSimulation(original,bytes)
  let d=readMeter(original)
  for(const run of d.runs){if(run.rows.length)replay(run.rows)}
  data=d;activate();put('status','Recording opened locally. No model calls.')
@@ -1834,13 +1904,6 @@ el('play').onclick=()=>{
 }
 el('fork').onclick=()=>{pause();cut=ix;branch=nativeMode?NativeR12.compareRun(data,cut):replay(selected.rows,cut);el('clear').disabled=false;display(ix+1)}
 el('clear').onclick=()=>{pause();branch=null;cut=-1;el('clear').disabled=true;put('diff','');display(ix)}
-el('bb').onclick=()=>{
- const j=+el('which').value,a=document.createElement('a')
- const {name,json}=nativeMode?nativeFile():{name:'BlackBox-Meter-'+Date.now()+'-run'+(j+1)+'.json',json:JSON.stringify(exportTrace(data,j))}
- a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}))
- a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
-}
-
 function syntheticMeter(){
  const text=[
   'This is a synthetic token sequence. The words were written for a replay demonstration. All synthetic scores and simulated timing values are invented. You can inspect each choice, move the playback slider and compare a second simulation with recall disabled.',
