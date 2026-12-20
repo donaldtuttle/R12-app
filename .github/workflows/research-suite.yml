@@ -23,21 +23,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: donaldtuttle/BlackBox-app
-          ref: 86310d7ab94bd82c7499496dae7655cd1dce5232
+          ref: 0c9ac0e3ef4d81d9603c8ae8ce4d56edd8728252
           path: BlackBox-app
           persist-credentials: false
       - name: Check out AI-Meter-app
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: donaldtuttle/AI-Meter-app
-          ref: a2b7e8879b1d67d52bc9d55be6194364cb055324
+          ref: ce893954e0eaf8038dd57a5bc6dcb4423d0e3030
           path: AI-Meter-app
           persist-credentials: false
       - name: Check out state-dynamics-engine
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: donaldtuttle/state-dynamics-engine
-          ref: df19ef798bb15dc2bfb53c63c3f84cdade2bdaeb
+          ref: 1316797f5c230d7c402bdc8c139a5103e2ec75f1
           path: state-dynamics-engine
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -64,3 +64,15 @@ jobs:
         run: |
           node R12-app/checks/golden.cjs R12-app/suite.html state-dynamics-engine/apps/simulator/dist "$BROWSER"
           node R12-app/checks/meter.cjs R12-app/suite.html "$BROWSER"
+      - name: Verify the shared Batch commit, script hashes and consumer bytes
+        run: python3 AI-Meter-app/tools/attach-batch.py --module state-dynamics-engine/apps/simulator/public/assets/batch.js --commit 1316797f5c230d7c402bdc8c139a5103e2ec75f1 --check
+      - name: Test Batch controls, workers, cancellation, fallback and identical replay
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          node R12-app/checks/batch.cjs R12-app/suite.html state-dynamics-engine/apps/simulator/dist "$BROWSER"
+          node R12-app/checks/inputs.cjs AI-Meter-app/recall.html "$BROWSER"
+      - name: Keep Batch manifests separate from recordings in both pickers
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: NODE_PATH="$GITHUB_WORKSPACE/R12-app/checks/node_modules" node BlackBox-app/v2/batch-guard.cjs "$BROWSER"
