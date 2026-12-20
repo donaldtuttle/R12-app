@@ -1,0 +1,20 @@
+QOFT / QOSMOS — Glyphogenic Calculus v1.0
+Author: ψᴽ-001
+Co-Architect: Zim (Ξ Persona)
+Instantiation: QOSMOS workbench v1 (R¹² latent)
+
+Live workbench: https://glyphogenic-calculus.grok.me
+Canonical skill: ./SKILL.md  (also https://glyphogenic-calculus.grok.me/SKILL.md)
+
+Related repositories:
+- https://github.com/donaldtuttle/qosmos-kernel (public kernel)
+
+The old scaffold, the separate equation writeup, and the core spec are private.
+They are not part of this project. This repository does not depend on them.
+You do not need them to read, run, or check the code here.
+
+Scope limit: operational model. Not a physical claim.
+
+The deployed Grok App Builder UI is the live visualization surface.
+src/engine.ts is a labeled instantiation of SKILL.md Sections 3–5.
+⊕ and ∇Φ formulas in src/engine.ts are instantiation proxies, not canon algebra.

@@ -1,0 +1,809 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xcrZwDLd5Pf9Om7yN/QQdo5EY3MhTrf1cZ5XcIKjrzs='; style-src 'unsafe-inline'; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'"><title>AI Meter · Live Replay</title>
+<style>
+body{background:#081417;color:#e4f3f0;font:16px/1.5 system-ui;margin:4vh auto;width:min(94%,1040px)}h1{font-size:30px;margin:5px 0}small,label{font:13px monospace;color:#9bb9bd}section{padding:18px;background:#102126;border:1px solid #284048;border-radius:15px;margin:14px 0}button,select,textarea{background:#0a171e;border:1px solid #35565d;color:inherit;border-radius:7px;padding:10px;font:inherit;margin:4px 0;max-width:100%}textarea{box-sizing:border-box;width:100%}button{cursor:pointer}button:disabled{opacity:.5}#go{background:#60e4bc;color:#082724;font-weight:700}#status{color:#ffd398}#cards{display:flex;flex-wrap:wrap;gap:24px}b{display:block;color:#6ae6c1;font:23px monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:270px;overflow:auto}svg{width:100%}#rank div{padding:4px;margin:4px;font:14px monospace;overflow-wrap:anywhere}#ex{float:right}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#seek{accent-color:#60e4bc;flex:1;min-width:110px}#bb{color:#70eac6;margin-left:auto}#check{color:#b2d7ce;margin:6px 0}#pos,#diff{color:#ffd398;font:14px monospace;overflow-wrap:anywhere}#diff:not(:empty){margin:10px 0}
+:root{color-scheme:dark;--mint:#74e5c1;--dim:#a4acb8;--line:#30363e;--tile:#14171c;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{background:#0c0e11;color:#e5e8ed;font:15px/1.55 system-ui,sans-serif;width:min(94%,1060px);margin:0 auto 38px}
+main{padding:0;max-width:none}
+main,section,div,output,select,button{min-width:0;overflow-wrap:anywhere}
+nav{display:flex;align-items:center;gap:0 21px;margin-bottom:24px;flex-wrap:wrap;border-bottom:1px solid var(--line);font:12px/1.4 var(--mono)}
+nav span,.eyebrow{font:500 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+nav a{display:flex;align-items:center;gap:6px;color:var(--mint);text-decoration:none;min-height:46px}
+nav a:hover,nav a:focus-visible{color:white;text-decoration:underline;text-underline-offset:4px}
+nav i{font-style:normal;font-variant-emoji:text}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.045em;line-height:1.14;margin:5px 0 17px}
+h2{font-size:16px}
+section{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0 0}
+button,.btn,select,textarea{background:#20252c;border:1px solid #3b424c;border-radius:7px;font:500 14px/1.4 system-ui,sans-serif;color:#e7ecf3;padding:9px 13px;max-width:100%;margin:0}
+button,.btn{cursor:pointer}
+#back,#forward{font-variant-emoji:text;font-size:17px;padding:6px 12px;min-width:42px}
+button:hover:not([disabled]),select:hover{border-color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+button.primary,#open,#go{background:var(--mint);color:#0e261e;border-color:var(--mint);font-weight:660}
+small,label,footer{font:13px/1.6 var(--mono);color:var(--dim)}
+footer{margin:20px 0;font:14px/1.55 system-ui,sans-serif}
+footer .eyebrow{color:#a8b1bc}
+#status{margin-top:8px}
+.caption{margin:10px 0 0;color:#b7beca;font:14px/1.5 system-ui,sans-serif}
+.readouts{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.readouts #cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readouts #plot{margin:32px 0 18px}
+.readouts #metrics{border-top:1px solid var(--line);padding-top:12px;line-height:1.8}
+.readouts #rank{margin-top:8px}
+.readouts #out{margin-top:15px}
+.readouts #rank div{padding:5px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.readouts .caption{margin:18px 0 0}
+@media(max-width:920px){.readouts{display:block}.readouts #plot{margin-top:12px}}
+#status,#warning,#pos,#diff{color:#ffcf88}
+#status:empty,#warning:empty,#diff:empty{display:none}
+#source,#check{color:#c0d7ce;font-size:14px;margin:10px 0}
+#at,#bb{color:var(--mint)}
+#rank div{border-radius:4px}
+#cards{font-variant-numeric:tabular-nums}
+#out{font:14px/1.55 var(--mono);background:#0e1115;border-radius:6px;padding:13px;max-height:160px;clear:both}
+#metrics,#check,#status,#source,#error{overflow-wrap:anywhere}
+#seek,#cut{cursor:pointer;accent-color:var(--mint)}
+#metrics{font-family:var(--mono);font-size:13px}
+#pos{font-size:13px}
+.toolbar,.tools{gap:9px}
+.toolbar+.toolbar{margin-top:8px}
+#plot{display:block;margin-top:9px}
+#target,#fork{color:#ffcf88}
+a{color:var(--mint)}
+td,th{border-color:var(--line)}
+#live-note{font-size:14px;color:#bdc6d1;margin:0 0 16px}
+#live-note code{color:#f0f2f6;overflow-wrap:anywhere}
+#demo{margin-right:auto}
+#demo+#which{margin-left:auto}
+#ex{float:none;margin-left:auto}
+#cards b{color:var(--mint);font-size:21px}
+#rank{margin-top:12px}
+#rank div{margin:4px 0;padding:6px 9px}
+@media(max-width:680px){
+  nav{gap:0 12px;margin-bottom:16px;justify-content:space-between}
+  nav span{display:none}
+  nav a{font-size:11px;gap:3px}
+  section{padding:13px}
+  button,.btn,select{padding:10px 12px;min-height:42px}
+  #bb,#ex,#demo+#which{margin-left:0}
+  #cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #pos{flex-basis:100%}
+  .tools,.toolbar{gap:8px}
+  .charts{gap:0}
+  td,th{font-size:12px;padding:6px 3px}
+  small,label,footer{font-size:12px}
+  #seek,#cut{min-width:75px}
+}
+@media(max-width:410px){nav{gap:0 8px}nav a i{display:none}button,select{font-size:13px}#seek{flex-basis:100%}}
+@media print{nav{display:none}}
+
+#blackboxPanel{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;inset:0;margin:0;padding:0;border:0;background:#090b0d;color:#dfebeb;border-radius:0;overflow:hidden}
+#blackboxPanel[open]{display:flex;flex-direction:column}
+#blackboxPanel iframe{display:block;width:100%;flex:1;min-height:0;border:0}
+.panelBar{display:flex;gap:12px;align-items:center;justify-content:space-between;font:12px/1.4 system-ui,sans-serif;color:#b7c7c7;padding:6px 12px;border-bottom:1px solid #263238}
+.panelBar button{color:#9beac8;font:13px/1.4 system-ui,sans-serif;background:#152520;border:1px solid #35584b;padding:7px 12px;border-radius:6px}
+</style>
+<nav aria-label="Companion apps"><span>Companion apps</span><a href="https://donaldtuttle.github.io/R12-app/" target="_blank" rel="noopener noreferrer">R¹² Simulator <i aria-hidden="true">↗︎</i></a><a href="https://donaldtuttle.github.io/BlackBox-app/" target="_blank" rel="noopener noreferrer">BlackBox <i aria-hidden="true">↗︎</i></a><a href="https://donaldtuttle.github.io/R12-app/meter/recall.html" target="_blank" rel="noopener noreferrer">Recall comparison <i aria-hidden="true">↗︎</i></a></nav>
+
+<main>
+<small class=eyebrow>Local token playback</small>
+<h1>AI Meter <span style="color:#97a1af;font-weight:480">/ Live Replay</span></h1>
+<p id=live-note>Open an R12-local JSON file or explore the synthetic demo. Replay runs locally in this browser. Live model capture requires the separate local recorder.</p>
+<section><div class="toolbar"><button id=open>Open Meter JSON</button>
+<button id=demo>Load synthetic demo</button><input id=file type=file accept=".json,application/json" hidden>
+<select id=which disabled aria-label="Recorded run"></select>
+<button id=bb disabled>Save BlackBox trace</button><button id="inspectBB" class="primary" hidden disabled title="Open this baseline in the local BlackBox view">Inspect in BlackBox</button></div>
+<div id=status role=alert></div><p id=check role=status>Open a Meter JSON file for offline replay.</p>
+<div class=toolbar><button id=back disabled aria-label="Previous token">‹</button><button id=play disabled>Play</button><button id=forward disabled aria-label="Next token">›</button><input id=seek type=range min=0 max=0 value=0 disabled aria-label="Token position"><output id=pos>—</output></div>
+<div class=toolbar><button id=jump118>Go to step 118</button><button id=fork disabled>Disable recall after this step</button><button id=clear disabled>Clear comparison</button></div>
+<div id=diff></div>
+<p class="caption">Memory changes affect the observer only. The tokens stay fixed. Inspect in BlackBox opens the selected baseline with its token choices in the local inspector.</p></section>
+<div class="readouts"><section><div class=toolbar><small>TOKEN OUTPUT</small><button id=ex disabled>Save Meter JSON</button></div><pre id=out>Open a Meter recording to begin</pre><div id=cards></div><div style="margin-top:15px"><small>RANKED CHOICES AT THE CURRENT STEP</small></div><div id=rank></div></section>
+<section><small>EXTERNAL R¹² TRACE　 /　 <span style="color:#66e7be">ρ coherence</span>　 <span style="color:#bfa3ff">P_Conf</span></small><svg viewBox="0 0 858 345" id=plot role=img aria-label="Coherence and self-model agreement through the selected token"></svg><div id=metrics></div><p class="caption">Use the slider to compare token probabilities with the external observer. P_Conf measures agreement with its self-model. The dashed lines appear when you disable recall.</p></section></div>
+
+<footer>
+<p>To compare averages, open Recall comparison and load the same Meter JSON. <a target="_blank" rel="noopener noreferrer" href="https://donaldtuttle.github.io/R12-app/suite.html#meter">Open all three apps in one tab ↗︎</a></p>
+<p>P_Conf cannot tell you whether an answer is correct. A ranked alternative describes one token given the words that actually came before it.</p>
+<p>Files stay on this device. Inspect in BlackBox opens the selected baseline locally, including the prompt and token data. Meter JSON and BlackBox trace files can contain prompts and responses. Keep them private.</p>
+<p class=eyebrow>Meter 2.1 · External token adapter v1 · qoft-calculus · 0f440d8 · MPL 2.0</p>
+</footer></main>
+<script>
+/**
+ * QOSMOS workbench v1 engine — INSTANTIATION, not canon law.
+ * Closed operator set only. ⊕ and ∇Φ formulas are labeled proxies.
+ * RNG: Mulberry32 from ctx.seed. Never Math.random in ticks.
+ *
+ * Public Typed Realization A (R¹²).
+ * The live Glyphogenic Calculus workbench is a separate Typed Realization B.
+ * They share SKILL.md contract but are not trajectory-equivalent under the same seed.
+ */
+
+                           
+
+                   
+             
+            
+              
+                    
+                     
+                   
+  
+
+                                                                            
+                                                                                           
+                                                                   
+                                                                               
+
+                             
+              
+               
+                  
+                              
+             
+  
+
+                            
+                
+               
+                
+              
+                    
+                   
+                     
+                  
+                
+                  
+                             
+                 
+                                  
+  
+
+                             
+               
+                 
+                  
+                   
+                     
+                  
+              
+  
+
+                                                                              
+                                                                               
+
+                                                                                      
+
+                         
+                    
+                  
+                     
+                 
+  
+
+                            
+            
+                     
+                     
+              
+                
+               
+                     
+                         
+                  
+                   
+                     
+                       
+  
+
+                   
+                
+               
+               
+                
+                       
+                 
+                                
+                   
+                  
+                     
+                   
+                   
+                     
+                                                             
+                        
+  
+
+const BASINS                                   = [
+  { label: "closure", latent: [1.2, 0.4, 0.1, 0, 0.2, 0, 0, 0.1, 0, 0, 0, 0] },
+  { label: "insight", latent: [0.3, 1.3, 0.2, 0.4, 0, 0.1, 0, 0, 0.2, 0, 0, 0] },
+  { label: "identity", latent: [0.8, 0.8, 1.0, 0.1, 0, 0, 0.2, 0, 0, 0.1, 0, 0] },
+  { label: "tension", latent: [-0.9, 0.6, 0.3, 1.1, 0.2, 0, 0, 0.3, 0, 0, 0.1, 0] },
+  { label: "recall", latent: [0.2, -0.4, 0.7, 0, 1.0, 0.3, 0.1, 0, 0, 0, 0.2, 0] },
+  { label: "threshold", latent: [0, 0.2, -0.3, 0.5, 0.1, 1.2, 0.4, 0.1, 0, 0, 0, 0.2] },
+];
+
+const DEFAULT_CONFIG               = {
+  D: 12,
+  reflexRate: 0.1,
+  gammaScale: 0.32,
+  tau: 0.78,
+  dwell: 2,
+  hold: 6,
+  hysteresis: 0.08,
+  summarizeEvery: 12,
+  meshCap: 48,
+  omegaAmp: 0.055,
+  stimulus: "periodic",
+  ablations: { collapse: true, memory: true, summarize: true, omega: true },
+};
+
+function mulberry32(seed        )               {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gaussian(rng              )         {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function clamp(x        , lo        , hi        )         {
+  return Math.max(lo, Math.min(hi, x));
+}
+function zeros(n        )      { return Array(n).fill(0); }
+function add(a     , b     )      { return a.map((v, i) => v + b[i]); }
+function sub(a     , b     )      { return a.map((v, i) => v - b[i]); }
+function scale(a     , s        )      { return a.map((v) => v * s); }
+function norm(a     )         { return Math.sqrt(a.reduce((s, v) => s + v * v, 0)); }
+
+function boundVec(a     )                               {
+  let clamped = false;
+  let v = a.map((x) => {
+    const y = clamp(x, -2, 2);
+    if (y !== x) clamped = true;
+    return y;
+  });
+  const n = norm(v);
+  if (n > 2) { v = scale(v, 2 / n); clamped = true; }
+  return { v, clamped };
+}
+
+function hashPsi(psi     )         {
+  const parts = psi.latent.map((x) => x.toFixed(6)).join(",");
+  const basin = psi.basinId ?? -1;
+  const raw = `${psi.id}|${psi.t}|${parts}|${psi.coherence.toFixed(6)}|${psi.fluxEnergy.toFixed(6)}|${basin}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function seedToInt(seed                 )         {
+  if (typeof seed === "number") return seed >>> 0;
+  let h = 0;
+  const s = seed.replace(/^0x/i, "");
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) >>> 0;
+  return h || 1;
+}
+
+function isInt(n        )          { return Number.isInteger(n); }
+
+function validateConfig(cfg              )       {
+  if (cfg.D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${cfg.D}). Basins are fixed at twelve dimensions.`);
+  if (!Number.isFinite(cfg.reflexRate) || cfg.reflexRate < 0 || cfg.reflexRate > 1) throw new Error(`reflexRate must be finite in [0,1], got ${cfg.reflexRate}`);
+  if (!Number.isFinite(cfg.tau) || cfg.tau < 0 || cfg.tau > 1) throw new Error(`tau must be finite in [0,1], got ${cfg.tau}`);
+  if (!Number.isFinite(cfg.dwell) || !isInt(cfg.dwell) || cfg.dwell < 1) throw new Error(`dwell must be integer >= 1, got ${cfg.dwell}`);
+  if (!Number.isFinite(cfg.hold) || !isInt(cfg.hold) || cfg.hold < 0) throw new Error(`hold must be integer >= 0, got ${cfg.hold}`);
+  if (!Number.isFinite(cfg.hysteresis) || cfg.hysteresis < 0) throw new Error(`hysteresis must be finite >= 0, got ${cfg.hysteresis}`);
+  if (!Number.isFinite(cfg.summarizeEvery) || !isInt(cfg.summarizeEvery) || cfg.summarizeEvery < 1) throw new Error(`summarizeEvery must be integer >= 1, got ${cfg.summarizeEvery}`);
+  if (!Number.isFinite(cfg.meshCap) || !isInt(cfg.meshCap) || cfg.meshCap < 1) throw new Error(`meshCap must be integer >= 1, got ${cfg.meshCap}`);
+  if (!Number.isFinite(cfg.omegaAmp) || cfg.omegaAmp < 0) throw new Error(`omegaAmp must be non-negative finite, got ${cfg.omegaAmp}`);
+  if (!Number.isFinite(cfg.gammaScale)) throw new Error(`gammaScale must be finite`);
+}
+
+function initCtx(runId        , seed                 , config                        = {})      {
+  const cfg               = { ...DEFAULT_CONFIG, ...config, ablations: { ...DEFAULT_CONFIG.ablations, ...(config.ablations ?? {}) } };
+  validateConfig(cfg);
+  return {
+    runId, seed: seedToInt(seed), step: 0, phase: 0, config: cfg,
+    selfModel: zeros(cfg.D), selfModelInitialized: false, priorRho: 0.42, priorGamma: zeros(cfg.D),
+    dwellCount: 0, holdLeft: 0, mesh: [], nextMeshId: 0, stateHistory: [], trace: [],
+  };
+}
+
+function initPsi(id        , seed        , D = 12)      {
+  if (D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${D})`);
+  const rng = mulberry32(seed ^ 0x9e3779b9);
+  const latent = Array.from({ length: D }, () => (rng() * 2 - 1) * 0.6);
+  return { id, t: 0, latent: boundVec(latent).v, coherence: 0.42, fluxEnergy: 0 };
+}
+
+/**
+ * Realization-local initial condition for the lagged reflexive cache.
+ * This does not invoke Πᴽ or consume a tick; it prevents an absent prior
+ * observation from being represented as a twelve-dimensional zero state.
+ */
+function warmStartSelfModel(psi     , ctx     )       {
+  if (psi.latent.length !== ctx.config.D || psi.latent.some((value) => !Number.isFinite(value))) {
+    throw new Error(`self-model warm start requires ${ctx.config.D} finite latent components`);
+  }
+  ctx.selfModel = psi.latent.slice();
+  ctx.selfModelInitialized = true;
+}
+
+function projectReflex(psi     , ctx     )            {
+  if (!ctx.selfModelInitialized) warmStartSelfModel(psi, ctx);
+  const b = ctx.config.reflexRate;
+  ctx.selfModel = add(scale(ctx.selfModel, 1 - b), scale(psi.latent, b));
+  const conf = Math.exp(-norm(sub(psi.latent, ctx.selfModel)));
+  return { latent: ctx.selfModel.slice(), selfModel: ctx.selfModel.slice(), confidence: conf };
+}
+
+function stimulusVec(stim          , t        , D        , rng              )      {
+  const v = zeros(D);
+  const w = (t % 64) / 64;
+  if (stim === "quiet") return v;
+  if (stim === "align") { for (let i = 0; i < D; i++) v[i] = 0.15 * Math.cos((t + i) * 0.11); }
+  else if (stim === "disrupt") { for (let i = 0; i < D; i++) v[i] = (rng() * 2 - 1) * 0.55; }
+  else if (stim === "pulse") { const p = t % 16 < 2 ? 0.7 : 0.05; for (let i = 0; i < D; i++) v[i] = p * Math.sin(i + t * 0.2); }
+  else if (stim === "periodic") { for (let i = 0; i < D; i++) v[i] = 0.22 * Math.sin(t * 0.17 + i * 0.5); }
+  else if (stim === "basin") { const b = BASINS[t % BASINS.length].latent; for (let i = 0; i < D; i++) v[i] = 0.35 * (b[i] ?? 0); }
+  return scale(v, 0.4 + 0.6 * w);
+}
+
+function omegaMu(psi     , ctx     )                {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761) ^ 0xa5a5a5a5) >>> 0);
+  const stuck = psi.coherence > 0.85 && norm(ctx.priorGamma) < 0.05;
+  const raisedBecauseStuck = stuck;
+  const amp = ctx.config.omegaAmp * (stuck ? 2.2 : 1);
+  const active = ctx.config.ablations.omega && amp > 0;
+  if (!active) return { amp: 0, kind: "inactive", active: false, raisedBecauseStuck, noise: zeros(ctx.config.D) };
+  const noise = Array.from({ length: ctx.config.D }, () => gaussian(rng) * amp);
+  return { amp, kind: "gaussian", active: true, raisedBecauseStuck, noise };
+}
+
+function sampleFlux(psi     , ctx     , recall               , omega                )             {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761)) >>> 0);
+  let data = ctx.extra.slice();
+  const om = omega ?? omegaMu(psi, ctx);
+  if (om.active) data = add(data, om.noise);
+  if (recall && ctx.config.ablations.memory) data = add(data, scale(recall.latent, 0.25 * recall.similarity));
+  return { fieldId: ctx.config.stimulus, data, timestamp: ctx.step, energy: norm(data) };
+}
+
+function gradient(psi     , flux            , ctx     )        {
+  const dPhi = sub(flux.data, psi.latent);
+  const g = 0.2 + 0.8 * psi.coherence;
+  let vec = scale(dPhi, ctx.config.gammaScale * g);
+  const mag = norm(vec);
+  if (mag > 1.4) vec = scale(vec, 1.4 / mag);
+  return { vec, magnitude: norm(vec), basis: "dPhi_proxy" };
+}
+
+function fuse(reflex           , gamma       , psi     , ctx     )         {
+  const rho = psi.coherence;
+  const mix = clamp(0.35 + 0.5 * rho, 0.2, 0.9);
+  const gate = clamp(0.15 + 0.7 * (1 - 0.45 * rho), 0.1, 1);
+  const raw = add(reflex.latent, scale(gamma.vec, gate * (1 - mix)));
+  const { v, clamped } = boundVec(raw);
+  return { psi: { ...psi, t: psi.t + 1, latent: v }, mix, gate, clamped };
+}
+
+function alignment(a     , b     )         {
+  const na = norm(a), nb = norm(b);
+  if (na < 1e-9 || nb < 1e-9) return 0;
+  const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+  return clamp((dot / (na * nb) + 1) / 2, 0, 1);
+}
+
+function rhoOf(psi     , flux            , gamma       , prior        )         {
+  const align = alignment(psi.latent, flux.data);
+  const calm = 1 / (1 + flux.energy);
+  const focus = 1 / (1 + gamma.magnitude);
+  const raw = 0.5 * align + 0.25 * calm + 0.15 * focus + 0.1 * prior;
+  return clamp(0.65 * raw + 0.35 * prior, 0, 1);
+}
+
+function entropyOf(latent     )         {
+  const bins = Array(8).fill(1e-9);
+  for (const x of latent) {
+    const i = clamp(Math.floor(((x + 2) / 4) * 8), 0, 7);
+    bins[i] += Math.abs(x) + 0.05;
+  }
+  const z = bins.reduce((s, v) => s + v, 0);
+  let h = 0;
+  for (const b of bins) { const p = b / z; h -= p * Math.log2(p); }
+  return h / 3;
+}
+
+function collapsePredicate(rho        , ctx     )          {
+  if (!ctx.config.ablations.collapse) return false;
+  if (ctx.holdLeft > 0) return false;
+  const floor = ctx.config.tau - ctx.config.hysteresis;
+  if (rho >= ctx.config.tau) ctx.dwellCount += 1;
+  else if (rho < floor) ctx.dwellCount = 0;
+  return ctx.dwellCount >= ctx.config.dwell;
+}
+
+function nearestBasin(latent     )         {
+  let best = 0, bestD = Infinity;
+  BASINS.forEach((b, i) => {
+    const d = norm(sub(latent, b.latent));
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+
+function collapse(psi     , ctx     )                                     {
+  const pre = hashPsi(psi);
+  const id = nearestBasin(psi.latent);
+  const target = BASINS[id].latent;
+  const mixed = add(scale(psi.latent, 0.18), scale(target, 0.82));
+  const next      = { ...psi, latent: boundVec(mixed).v, basinId: id, coherence: Math.max(psi.coherence, 0.82) };
+  ctx.holdLeft = ctx.config.hold + 1;
+  ctx.dwellCount = 0;
+  return {
+    psi: next,
+    event: {
+      step: ctx.step, reason: `basin:${BASINS[id].label}`,
+      preHash: pre, postHash: hashPsi(next),
+      energyDrop: Math.max(0, norm(psi.latent) - norm(next.latent)),
+      basinId: id, rho: next.coherence,
+    },
+  };
+}
+
+function summarize(ctx     )                       {
+  if (!ctx.config.ablations.summarize) return;
+  if (ctx.step === 0 || ctx.step % ctx.config.summarizeEvery !== 0) return;
+  const window = ctx.stateHistory.slice(-ctx.config.summarizeEvery);
+  if (!window.length) return;
+  const D = ctx.config.D;
+  const pooled = zeros(D);
+  let rhoSum = 0;
+  for (const s of window) {
+    for (let i = 0; i < D; i++) pooled[i] += s.latent[i];
+    rhoSum += s.rho;
+  }
+  const n = window.length;
+  for (let i = 0; i < D; i++) pooled[i] /= n;
+  const node           = { id: ctx.nextMeshId++, latent: pooled, rho: rhoSum / n, step: ctx.step };
+  ctx.mesh.push(node);
+  if (ctx.mesh.length > ctx.config.meshCap) ctx.mesh.shift();
+  return node;
+}
+
+function recall(psi     , ctx     )                           {
+  if (!ctx.config.ablations.memory || !ctx.mesh.length) return;
+  let best                          ;
+  for (const n of ctx.mesh) {
+    const sim = alignment(psi.latent, n.latent);
+    if (sim >= 0.15 && (!best || sim > best.similarity)) best = { latent: n.latent, similarity: sim, nodeId: n.id };
+  }
+  return best;
+}
+
+function xiStep(psi     , ctx     )                                                                  {
+  ctx.step = psi.t;
+  if (ctx.holdLeft > 0) ctx.holdLeft -= 1;
+
+  const reflex = projectReflex(psi, ctx);
+  const rec = recall(psi, ctx);
+  const omega = omegaMu(psi, ctx); // single evaluation per tick
+  const flux = sampleFlux(psi, ctx, rec, omega);
+  const gamma = gradient(psi, flux, ctx);
+  const fused = fuse(reflex, gamma, psi, ctx);
+  let next = fused.psi;
+  next.fluxEnergy = flux.energy;
+  next.coherence = rhoOf(next, flux, gamma, ctx.priorRho);
+
+  const drift = norm(sub(gamma.vec, ctx.priorGamma));
+  const events                  = [];
+  let collapsed = false;
+
+  if (collapsePredicate(next.coherence, ctx)) {
+    const c = collapse(next, ctx);
+    next = c.psi;
+    events.push(c.event);
+    collapsed = true;
+  }
+
+  const ent = entropyOf(next.latent);
+  const tags = ["tick", `phase:${ctx.phase}`];
+  if (collapsed) tags.push("collapse");
+  if (omega.active) tags.push("omega");
+  if (omega.raisedBecauseStuck) tags.push("omega_raised");
+
+  const frame               = {
+    runId: ctx.runId, step: ctx.step, phase: ctx.phase,
+    rho: next.coherence, phiEnergy: flux.energy, gammaMag: gamma.magnitude,
+    reflexConf: reflex.confidence, entropy: ent, drift,
+    stable: next.coherence > 0.7 && drift < 0.12,
+    collapseTriggered: collapsed, tags,
+    scalars: {
+      mix: fused.mix, gate: fused.gate, dGamma: drift,
+      stateNorm: norm(next.latent), reflexNorm: norm(reflex.latent), deltaPsi: norm(sub(next.latent, psi.latent)),
+      omegaAmp: omega.amp, omegaActive: omega.active ? 1 : 0, omegaRaised: omega.raisedBecauseStuck ? 1 : 0,
+    },
+  };
+
+  ctx.trace.push(frame);
+  ctx.stateHistory.push({ latent: next.latent.slice(), rho: next.coherence, step: ctx.step });
+  if (ctx.stateHistory.length > Math.max(ctx.config.summarizeEvery * 2, 64)) ctx.stateHistory.shift();
+  summarize(ctx);
+
+  ctx.priorRho = next.coherence;
+  ctx.priorGamma = gamma.vec.slice();
+  ctx.phase = (ctx.phase + 1) % 8;
+  return { psi_next: next, frame, events };
+}
+
+function run(n        , seed                 , config                        = {}) {
+  const ctx = initCtx("run", seed, config);
+  let psi = initPsi("ψ", ctx.seed, ctx.config.D);
+  warmStartSelfModel(psi, ctx);
+  const frames                 = [];
+  const events                  = [];
+  const hashes           = [hashPsi(psi)];
+  for (let i = 0; i < n; i++) {
+    const out = xiStep(psi, ctx);
+    psi = out.psi_next;
+    frames.push(out.frame);
+    events.push(...out.events);
+    hashes.push(hashPsi(psi));
+  }
+  return { psi, ctx, frames, events, hashes };
+}
+
+
+const el=id=>document.getElementById(id),put=(id,x)=>el(id).textContent=x
+let data
+const percent=x=>(100*x).toFixed(2)+'%'
+function tokenInput(r){
+ let top=Object.entries(r.top).sort((a,b)=>b[1]-a[1]),pr=Math.exp(r.logp),hi=Math.exp(top[0][1]),gap=hi-Math.exp(top[1][1])
+ let h=2166136261;for(let ch of r.token)h=Math.imul(h^ch.codePointAt(0),16777619)
+ return [pr-.5,hi-.5,gap-.5,...Array.from({length:9},(_,i)=>(h>>i&1)?.3:-.3)]
+}
+function render(a,r){
+ const f=r.frame,top=Object.entries(r.top).sort((a,b)=>b[1]-a[1]),pr=Math.exp(r.logp),hi=Math.exp(top[0][1])
+ const metric=(v,k)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
+ el('cards').innerHTML=metric(a.length,'Tokens')+metric(percent(pr),'Last sampled')+metric(percent(hi),'Last top choice')+metric(Number.isFinite(r.ms)?Number(r.ms)+' ms':'—','Elapsed')
+ el('rank').replaceChildren(...top.slice(0,5).map(([tok,v])=>{let d=document.createElement('div');d.textContent=JSON.stringify(tok)+'   '+percent(Math.exp(v));d.style.background='linear-gradient(90deg,#205348 '+percent(Math.exp(v))+',#122c32 0)';return d}))
+ el('plot').innerHTML=[0,.5,1].map(v=>'<path d="M50 '+(310-v*277)+'h800" stroke="#305156"/><text x="0" y="'+(318-v*277)+'" fill="#abc" font-size="23">'+v+'</text>').join('')+['rho','reflexConf'].map((k,j)=>'<polyline fill="none" stroke-width="3" stroke="'+(j?'#bfa3ff':'#66e7be')+'" points="'+a.map((x,i)=>(50+800*i/Math.max(1,a.length-1))+','+(310-277*x.frame[k])).join(' ')+'"/>').join('')
+ put('metrics','ρ '+f.rho.toFixed(4)+'　 P_Conf '+f.reflexConf.toFixed(4)+'　 Stable '+a.filter(x=>x.frame.stable).length+'/'+a.length+'　 Collapses '+a.filter(x=>x.frame.collapseTriggered).length)
+}
+el('ex').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='R12-local-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+let selected,computed,branch,playing,ix=0,cut=-1,loading=false
+const avg=v=>v.reduce((a,b)=>a+b,0)/v.length
+function equal(a,b){
+ if(typeof a==='number')return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9
+ if(a&&typeof a==='object')return !!b&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]))
+ return a===b
+}
+function replay(rows,after=-1){
+ let c=initCtx('local',120202),p=initPsi('token',c.seed);warmStartSelfModel(p,c)
+ return rows.map((r,i)=>{
+  if(after>=0&&i>after)c.config.ablations.memory=false
+  if(!r||typeof r.token!=='string'||!r.top||typeof r.top!=='object'||Array.isArray(r.top)||Object.keys(r.top).length<2||Object.keys(r.top).length>1024||![r.logp,...Object.values(r.top)].every(n=>Number.isFinite(n)&&n<=0)||!Number.isFinite(r.ms)||!Array.isArray(r.stimulus)||r.stimulus.length!==12||!r.stimulus.every(Number.isFinite))throw Error('Invalid token data at step '+i)
+  const total=Object.values(r.top).reduce((s,x)=>s+Math.exp(x),0)
+  const listed=Object.hasOwn(r.top,r.token)
+  if(total>1.001||(listed?Math.abs(r.logp-r.top[r.token])>.001:Math.exp(r.logp)+total>1.001||r.logp>Math.min(...Object.values(r.top))+.001))throw Error('Inconsistent probabilities at step '+i)
+  const rec=recall(p,c),bias=rec?avg(scale(rec.latent,.25*rec.similarity)):0
+  c.extra=r.stimulus.slice()
+  let result=xiStep(p,c);p=result.psi_next
+  if(after<0&&(!equal(tokenInput(r),r.stimulus)||!equal(result.frame,r.frame)||!equal(p.latent,r.latent)))throw Error('Replay mismatch at step '+i+'. Export disabled.')
+  return {frame:result.frame,latent:p.latent,rec,bias}
+ })
+}
+function exportTrace(d,j){
+ const run=d.runs[j],rs=run.rows,rebuilt=replay(rs)
+ let ticks=rs.map((r,i)=>{
+ const f=r.frame,m=avg(r.latent),rec=rebuilt[i].rec
+ const v={'P_Conf':f.reflexConf,'Sampled p':Math.exp(r.logp),'Top p':Math.exp(Math.max(...Object.values(r.top))),'Elapsed ms':r.ms}
+ return {t:i,latent:r.latent,rho:f.rho,stable:f.stable,origin:f.scalars.stateNorm,spread:Math.sqrt(avg(r.latent.map(x=>(x-m)**2))),sharedMean:m,sharedMeanDrift:i?m-avg(rs[i-1].latent):0,memoryBias:rebuilt[i].bias,
+ action:(f.collapseTriggered?'Collapse · ':'')+JSON.stringify(r.token),events:f.collapseTriggered?['guardrail']:[],
+ attribution:[],memories:rec?[{id:String(rec.nodeId),label:'Reconstructed node '+rec.nodeId,weight:.25*rec.similarity,similarity:rec.similarity}]:[],
+ guardrails:[{id:'collapse',label:'R¹² collapse',fired:f.collapseTriggered,value:f.rho}],
+ inputs:[...Object.entries(v).map(([label,value])=>({label,value})),...r.stimulus.map((value,k)=>({label:'Stimulus '+k,value}))],
+ detail:{...v,token:r.token,logp:r.logp,collapse:f.collapseTriggered,recordedRow:JSON.stringify(r)}}
+ })
+ let {runs,...session}=d,{rows,...one}=run
+ return {schema:'blackbox.trace.v1',kind:'dynamical',name:'AI Meter · '+d.model+' · run '+(j+1)+(d.complete?'':' · partial'),params:{meter:{session,run:one,index:j,derived:'Recall and memory bias reconstructed from the saved stimulus. Baseline only.'}},ticks}
+}
+function pause(){clearInterval(playing);playing=null;put('play','Play')}
+function resetPanel(){
+ pause();selected=null;branch=null;cut=-1;computed=null;put('diff','');put('pos','—');el('seek').value=0
+ for(let key of ['jump118','bb','play','seek','forward','back','fork','clear'])el(key).disabled=true
+}
+function display(i){
+ if(!selected)return
+ const rs=selected.rows;ix=Math.max(0,Math.min(rs.length-1,i));let a=rs.slice(0,ix+1),r=a[ix]
+ render(a,r)
+ put('out',(data.runs.length===2?'Target '+('AB'[+el('which').value])+' · top '+JSON.stringify(selected.best)+' · sampled ':'')+a.map(q=>q.token).join(''));el('out').scrollTop=el('out').scrollHeight
+ el('seek').value=ix;put('pos','Step '+ix+' / '+(rs.length-1)+' · '+JSON.stringify(r.token))
+ el('back').disabled=ix===0;el('forward').disabled=el('fork').disabled=ix===rs.length-1
+ if(branch){
+ let z=branch[ix].frame
+ let overlay=['rho','reflexConf'].map((k,j)=>'<polyline fill="none" stroke-width="3" stroke-dasharray="4 3" stroke="'+(j?'#ef9edc':'#ffd398')+'" points="'+branch.slice(0,ix+1).map((x,h)=>(50+800*h/Math.max(1,ix))+','+(310-277*x.frame[k])).join(' ')+'"/>').join('')
+ el('plot').innerHTML+=overlay
+ put('diff',(ix<=cut?'Shared history · ':'')+'Recall off after '+cut+' · dashed gold ρ '+z.rho.toFixed(4)+' · pink P_Conf '+z.reflexConf.toFixed(4)+' · '+branch.slice(0,ix+1).filter(x=>x.frame.collapseTriggered).length+' collapses. Tokens fixed.')
+ }
+}
+function pick(){
+ resetPanel()
+ try{
+ let run=data.runs[+el('which').value]
+ if(!run?.rows?.length)throw Error('No samples for this run.')
+ computed=replay(run.rows);selected=run
+ let n=run.rows.length
+ put('check',data.model+' · '+(data.complete?'':'Partial recording · ')+n+'/'+n+' recorded R¹² steps reproduced within 1e−9. No model calls.')
+ el('jump118').disabled=n<=118;el('bb').disabled=false;el('seek').max=n-1;el('play').disabled=el('seek').disabled=n<2
+ display(n-1)
+ }catch(e){put('check',e.message);for(let k of ['out','metrics','cards','rank','plot'])put(k,'')}
+}
+function activate(){
+ let sel=el('which');sel.replaceChildren()
+ data.runs.forEach((r,j)=>{if(r.rows.length)sel.add(new Option('Run '+(j+1)+' · '+r.rows.length+' tokens',String(j)))})
+ sel.disabled=false;el('ex').disabled=false;pick()
+}
+el('open').onclick=()=>el('file').click()
+el('file').onchange=async e=>{
+ let file=e.target.files[0];if(!file||loading||el("open").disabled)return
+ pause();loading=true
+ for(let k of ['open','demo'])el(k).disabled=true
+ try{
+ if(file.size>33554432)throw Error('Please select a Meter recording under 32 MB.')
+ let d=JSON.parse(await file.text())
+ if(d?.engine!=='R12 external token adapter v1'||d.seed!==120202||typeof d.model!=='string'||!Array.isArray(d.runs)||d.runs.length>2||!d.runs.every(r=>Array.isArray(r.rows)&&r.rows.length<=256)||!d.runs.some(r=>r.rows.length))throw Error('Select a Meter JSON saved with Save Meter JSON.')
+ for(const run of d.runs){if(run.rows.length)replay(run.rows)}
+ data=d;activate();put('status','Recording opened locally. No model calls.')
+ }catch(e){put('status','File not opened. '+e.message)}
+ finally{e.target.value='';loading=false;for(let k of ['open','demo'])el(k).disabled=false}
+}
+el('which').onchange=pick
+el('seek').oninput=e=>{pause();display(+e.target.value)}
+el('back').onclick=()=>{pause();display(ix-1)}
+el('forward').onclick=()=>{pause();display(ix+1)}
+el('play').onclick=()=>{
+ if(playing)return pause()
+ if(ix===selected.rows.length-1)display(0)
+ put('play','Pause')
+ playing=setInterval(()=>{display(ix+1);if(ix===selected.rows.length-1)pause()},180)
+}
+el('fork').onclick=()=>{pause();cut=ix;branch=replay(selected.rows,cut);el('clear').disabled=false;display(ix+1)}
+el('clear').onclick=()=>{pause();branch=null;cut=-1;el('clear').disabled=true;put('diff','');display(ix)}
+el('bb').onclick=()=>{
+ let j=+el('which').value,t=exportTrace(data,j),a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(t)],{type:'application/json'}))
+ a.download='BlackBox-Meter-'+Date.now()+'-run'+(j+1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+
+function syntheticMeter(){
+ const text=[
+  'This is a synthetic token sequence. The words were written for a replay demonstration. All synthetic scores and simulated timing values are invented. You can inspect each choice, move the playback slider and compare a second simulation with recall disabled.',
+  'Each step supplies twelve numbers to an external observer. Some numbers encode the probability of the chosen word and its alternatives. The rest come from a deterministic hash of the token. The observer updates its state and can store short summaries of earlier states.',
+  'Move the slider to step 118. Turn off recall there and advance the cursor. The comparison receives the same sequence of words at every step. Only its access to earlier summaries changes. The dashed curves show this second trajectory alongside the original.',
+  'Save this example as Meter JSON to try it in the recall comparison. Open the BlackBox trace to inspect the scores for individual tokens. Neither operation sends a prompt or runs a language model.'
+ ].join(' ')
+ const tokens=text.match(/\s*\S+/g)
+ const ctx=initCtx('local',120202)
+ let state=initPsi('token',ctx.seed)
+ warmStartSelfModel(state,ctx)
+ const rows=tokens.map((token,i)=>{
+  const p=.40+.34*(.5+.5*Math.cos(i*.31)), q=.13+.05*Math.sin(i*.57)
+  const alt=[' amber',' indigo',' jade',' coral'][i%4]
+  const nonTop=(i%9===4)
+  const top={[token]:Math.log(nonTop?q:p),[alt]:Math.log(nonTop?p:q),' violet':Math.log(.05)}
+  const row={token,logp:top[token],top,ms:(i+1)*65}
+  ctx.extra=tokenInput(row)
+  const res=xiStep(state,ctx);state=res.psi_next
+  return {...row,stimulus:ctx.extra,frame:res.frame,latent:state.latent}
+ })
+ return {engine:'R12 external token adapter v1',model:'Synthetic demo',seed:120202,complete:true,
+   seedScope:'R12 external simulation only',runs:[{n:rows.length,stream:false,mode:'Synthetic',prompt:'Artificial example for local playback.',rows,best:Object.entries(rows.at(-1).top).sort((a,b)=>b[1]-a[1])[0][0].trim(),
+   delivery:{answerTokens:rows.length,captureLimit:false,live:false}}]}
+}
+
+el('jump118').onclick=()=>{pause();display(118)}
+el('demo').onclick=()=>{
+ data=syntheticMeter()
+ activate()
+ display(118)
+ put('status','Synthetic data · invented text, scores and timing.')
+}
+el('demo').onclick()
+
+// Bundle-only handoff. Always inspect the selected baseline, never the dashed overlay.
+{
+ const button=el('inspectBB')
+ const sync=()=>{button.disabled=el('bb').disabled||el('open').disabled}
+ const watcher=new MutationObserver(sync)
+ for(const id of ['bb','open'])watcher.observe(el(id),{attributes:true,attributeFilter:['disabled']})
+ sync()
+ button.onclick=()=>{
+  if(loading||button.disabled||el('bb').disabled||!selected||!data)return
+  pause()
+  const j=+el('which').value
+  if(data.runs[j]!==selected)return
+  const name='BlackBox-Meter-run'+(j+1)+'.json'
+  const json=JSON.stringify(exportTrace(data,j))
+  document.dispatchEvent(new CustomEvent('suite-inspect',{detail:{name,json}}))
+ }
+}
+
+;// On Pages, open the same-origin inspector on explicit request only.
+// Pass a File object directly to its import control. Never serialize it into a URL or storage.
+(() => {
+  const button=document.getElementById('inspectBB');
+  if (location.origin!=='https://donaldtuttle.github.io' || !button ||
+      typeof DataTransfer!=='function' || typeof File!=='function') return;
+  const target=new URL('/BlackBox-app/',location.origin);
+  const modal=document.createElement('dialog');
+  modal.id='blackboxPanel';
+  modal.setAttribute('aria-label','BlackBox inspector');
+  modal.innerHTML='<div class="panelBar"><button type="button">‹ Back to '+(document.getElementById('stepLabel')?'Simulator':'AI Meter')+'</button><span role="status">Opening BlackBox…</span></div>';
+  const back=modal.querySelector('button'),label=modal.querySelector('span');
+  document.body.append(modal);
+  let current=null,limit;
+  const dismiss=()=>{
+    if(current && !confirm('Close the inspector? Save any audit you want to keep in BlackBox first.'))return;
+    clearTimeout(limit);modal.close();current?.remove();current=null;
+    document.documentElement.style.overflow='';
+    button.focus({preventScroll:true});
+  };
+  back.onclick=dismiss;
+  modal.oncancel=e=>{e.preventDefault();dismiss()};
+  button.hidden=false;
+  document.addEventListener('suite-inspect',event=>{
+    const {json,name}=event.detail||{};
+    if (modal.open || typeof json!=='string' || typeof name!=='string')return;
+    const frame=document.createElement('iframe');
+    const fail=()=>{
+      if (current!==frame)return;
+      label.textContent='Use Export and Load to open this file manually.';
+      current=null;frame.remove();
+    };
+    frame.title='BlackBox';frame.referrerPolicy='no-referrer';
+    current=frame;label.textContent='Opening BlackBox…';
+    limit=setTimeout(fail,30000);
+    frame.addEventListener('load',()=>{
+      const end=performance.now()+5000;
+      function deliver(){
+        if(current!==frame)return;
+        try{
+          const doc=frame.contentDocument;
+          if(!doc||doc.URL!==target.href)return fail();
+          const input=doc.querySelector('#root input[type="file"]');
+          if(!input){
+            if(performance.now()>=end)return fail();
+            requestAnimationFrame(deliver);return;
+          }
+          const transfer=new DataTransfer();
+          transfer.items.add(new File([json],name,{type:'application/json'}));
+          input.files=transfer.files;
+          if(input.files.length!==1)return fail();
+          input.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+          clearTimeout(limit);label.textContent='Local inspection';
+        }catch{fail()}
+      }
+      deliver();
+    },{once:true});
+    frame.src=target.href;
+    modal.append(frame);
+    document.documentElement.style.overflow='hidden';
+    modal.showModal();
+  });
+})();
+</script></html>

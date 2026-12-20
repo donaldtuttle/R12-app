@@ -1,0 +1,9 @@
+# Local recordings, audit exports and local-only data
+*.json
+*.jsonl
+*.csv
+*.zip
+*.bat
+.env*
+recordings/
+private*/

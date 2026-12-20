@@ -1,0 +1,678 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xzZannHz45zAKXwL5wmc6welYXY1dVDwFAEhIjV9/n8='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>R¹² | Recall comparison</title>
+<style>
+*{box-sizing:border-box}body{background:#0b161d;color:#ebf5f6;font:16px/1.55 system-ui,sans-serif;margin:0}main{max-width:1000px;padding:32px 4%;margin:auto}small,label{font:13px/1.5 ui-monospace,monospace;color:#afc5cc}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:7px 0}b,.teal{color:#5fe0ca}.gold,#warning{color:#ffcb77}h2{font-size:18px;margin:6px 0}button,.btn{font:14px system-ui;cursor:pointer;display:inline-block;color:#daeeef;background:#21404b;border:1px solid #416776;padding:9px 14px;border-radius:7px}button:disabled{opacity:.4;cursor:default}.btn{background:#62ddc6;color:#12242b;font-weight:650}section{border:1px solid #28404c;border-radius:15px;background:#10242e;padding:18px;margin-top:14px}.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}input[type=range]{flex:1;min-width:120px;accent-color:#59d5bc}table{font-size:15px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}td,th{text-align:right;padding:7px;border-bottom:1px solid #2d4754}th:first-child,td:first-child{text-align:left}th{color:#acc6cc;font-size:14px}#source{overflow-wrap:anywhere}svg{width:100%;display:block}p{margin:8px 0}.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}footer{font-size:14px;color:#b7cbd2;margin:18px 0}#error{color:#ffb399}@media(max-width:680px){.charts{grid-template-columns:1fr;gap:0}td,th{padding:5px 3px;font-size:13px}section{padding:12px}}
+
+:root{color-scheme:dark;--mint:#74e5c1;--dim:#a4acb8;--line:#30363e;--tile:#14171c;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{background:#0c0e11;color:#e5e8ed;font:15px/1.55 system-ui,sans-serif;width:min(94%,1060px);margin:0 auto 38px}
+main{padding:0;max-width:none}
+main,section,div,output,select,button{min-width:0;overflow-wrap:anywhere}
+nav{display:flex;align-items:center;gap:0 21px;margin-bottom:24px;flex-wrap:wrap;border-bottom:1px solid var(--line);font:12px/1.4 var(--mono)}
+nav span,.eyebrow{font:500 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+nav a{display:flex;align-items:center;gap:6px;color:var(--mint);text-decoration:none;min-height:46px}
+nav a:hover,nav a:focus-visible{color:white;text-decoration:underline;text-underline-offset:4px}
+nav i{font-style:normal;font-variant-emoji:text}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.045em;line-height:1.14;margin:5px 0 17px}
+h2{font-size:16px}
+section{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0 0}
+button,.btn,select,textarea{background:#20252c;border:1px solid #3b424c;border-radius:7px;font:500 14px/1.4 system-ui,sans-serif;color:#e7ecf3;padding:9px 13px;max-width:100%;margin:0}
+button,.btn{cursor:pointer}
+#back,#forward{font-variant-emoji:text;font-size:17px;padding:6px 12px;min-width:42px}
+button:hover:not([disabled]),select:hover{border-color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+button.primary,#open,#go{background:var(--mint);color:#0e261e;border-color:var(--mint);font-weight:660}
+small,label,footer{font:13px/1.6 var(--mono);color:var(--dim)}
+footer{margin:20px 0;font:14px/1.55 system-ui,sans-serif}
+footer .eyebrow{color:#a8b1bc}
+#status{margin-top:8px}
+.caption{margin:10px 0 0;color:#b7beca;font:14px/1.5 system-ui,sans-serif}
+.readouts{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.readouts #cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readouts #plot{margin:32px 0 18px}
+.readouts #metrics{border-top:1px solid var(--line);padding-top:12px;line-height:1.8}
+.readouts #rank{margin-top:8px}
+.readouts #out{margin-top:15px}
+.readouts #rank div{padding:5px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.readouts .caption{margin:18px 0 0}
+@media(max-width:920px){.readouts{display:block}.readouts #plot{margin-top:12px}}
+#status,#warning,#pos,#diff{color:#ffcf88}
+#status:empty,#warning:empty,#diff:empty{display:none}
+#source,#check{color:#c0d7ce;font-size:14px;margin:10px 0}
+#at,#bb{color:var(--mint)}
+#rank div{border-radius:4px}
+#cards{font-variant-numeric:tabular-nums}
+#out{font:14px/1.55 var(--mono);background:#0e1115;border-radius:6px;padding:13px;max-height:160px;clear:both}
+#metrics,#check,#status,#source,#error{overflow-wrap:anywhere}
+#seek,#cut{cursor:pointer;accent-color:var(--mint)}
+#metrics{font-family:var(--mono);font-size:13px}
+#pos{font-size:13px}
+.toolbar,.tools{gap:9px}
+.toolbar+.toolbar{margin-top:8px}
+#plot{display:block;margin-top:9px}
+#target,#fork{color:#ffcf88}
+a{color:var(--mint)}
+td,th{border-color:var(--line)}
+#live-note{font-size:14px;color:#bdc6d1;margin:0 0 16px}
+#live-note code{color:#f0f2f6;overflow-wrap:anywhere}
+#demo{margin-right:auto}
+#demo+#which{margin-left:auto}
+#ex{float:none;margin-left:auto}
+#cards b{color:var(--mint);font-size:21px}
+#rank{margin-top:12px}
+#rank div{margin:4px 0;padding:6px 9px}
+@media(max-width:680px){
+  nav{gap:0 12px;margin-bottom:16px;justify-content:space-between}
+  nav span{display:none}
+  nav a{font-size:11px;gap:3px}
+  section{padding:13px}
+  button,.btn,select{padding:10px 12px;min-height:42px}
+  #bb,#ex,#demo+#which{margin-left:0}
+  #cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #pos{flex-basis:100%}
+  .tools,.toolbar{gap:8px}
+  .charts{gap:0}
+  td,th{font-size:12px;padding:6px 3px}
+  small,label,footer{font-size:12px}
+  #seek,#cut{min-width:75px}
+}
+@media(max-width:410px){nav{gap:0 8px}nav a i{display:none}button,select{font-size:13px}#seek{flex-basis:100%}}
+@media print{nav{display:none}}
+</style>
+<nav aria-label="Companion apps"><span>Companion apps</span><a href="https://donaldtuttle.github.io/R12-app/" target="_blank" rel="noopener noreferrer">R¹² Simulator <i aria-hidden="true">↗︎</i></a><a href="https://donaldtuttle.github.io/BlackBox-app/" target="_blank" rel="noopener noreferrer">BlackBox <i aria-hidden="true">↗︎</i></a><a href="https://donaldtuttle.github.io/R12-app/meter/" target="_blank" rel="noopener noreferrer">AI Meter <i aria-hidden="true">↗︎</i></a></nav>
+<main>
+<small class=eyebrow>AI Meter · Recall comparison</small>
+<h1>What changes without recall?</h1>
+<div class=tools><button id=open>Open Meter JSON</button><input type=file id=file accept=".json" hidden><button id=reset>Load synthetic demo</button><button id=csv>Save comparison CSV</button></div>
+<p id=error role=alert></p><p id=source role=status></p>
+<section>
+<div class=tools><label for=cut>Recall off after step <b id=at></b></label><input type=range id=cut min=0 step=1><button id=target>Use step 118</button></div>
+<p id=warning></p><h2 id=window></h2>
+<table><thead><tr><th>Metric</th><th class=teal>Recall on</th><th class=gold>Recall off</th><th>Off − on</th></tr></thead><tbody id=stats></tbody></table>
+<p id=match></p>
+</section>
+<div class=charts><section><h2>Coherence · ρ</h2><div id=rho></div></section><section><h2>Self-model agreement · P_Conf</h2><div id=reflexConf></div></section></div>
+<footer>
+<div class=tools><span class=teal>━━ Recall on</span><span class=gold>┄┄ Recall off</span><span>Vertical line marks the last unchanged step.</span></div>
+<p>Both paths use the same token inputs and noise seed. The second path stops reading stored summaries after the selected step. It still writes summaries and updates its self-model. The first summary is written at step 12. The charts have separate vertical scales.</p>
+<p>This compares the external R¹² observer. The token stream and probabilities stay fixed. The comparison runs entirely on this device. The synthetic demo uses 160 invented token choices and scores. To test step 118, record at least 120 visible tokens in Meter 2.1, save Meter JSON and open it here. A longer answer gives a more informative comparison.</p>
+<small>Engine adapted from donaldtuttle/qoft-calculus · src/engine.ts · 0f440d8 · MPL 2.0 · External token adapter v1, Meter 2.1. Baseline checks use an absolute tolerance of 10⁻⁹.</small>
+</footer></main>
+<script>
+/**
+ * QOSMOS workbench v1 engine — INSTANTIATION, not canon law.
+ * Closed operator set only. ⊕ and ∇Φ formulas are labeled proxies.
+ * RNG: Mulberry32 from ctx.seed. Never Math.random in ticks.
+ *
+ * Public Typed Realization A (R¹²).
+ * The live Glyphogenic Calculus workbench is a separate Typed Realization B.
+ * They share SKILL.md contract but are not trajectory-equivalent under the same seed.
+ */
+
+                           
+
+                   
+             
+            
+              
+                    
+                     
+                   
+  
+
+                                                                            
+                                                                                           
+                                                                   
+                                                                               
+
+                             
+              
+               
+                  
+                              
+             
+  
+
+                            
+                
+               
+                
+              
+                    
+                   
+                     
+                  
+                
+                  
+                             
+                 
+                                  
+  
+
+                             
+               
+                 
+                  
+                   
+                     
+                  
+              
+  
+
+                                                                              
+                                                                               
+
+                                                                                      
+
+                         
+                    
+                  
+                     
+                 
+  
+
+                            
+            
+                     
+                     
+              
+                
+               
+                     
+                         
+                  
+                   
+                     
+                       
+  
+
+                   
+                
+               
+               
+                
+                       
+                 
+                                
+                   
+                  
+                     
+                   
+                   
+                     
+                                                             
+                        
+  
+
+const BASINS                                   = [
+  { label: "closure", latent: [1.2, 0.4, 0.1, 0, 0.2, 0, 0, 0.1, 0, 0, 0, 0] },
+  { label: "insight", latent: [0.3, 1.3, 0.2, 0.4, 0, 0.1, 0, 0, 0.2, 0, 0, 0] },
+  { label: "identity", latent: [0.8, 0.8, 1.0, 0.1, 0, 0, 0.2, 0, 0, 0.1, 0, 0] },
+  { label: "tension", latent: [-0.9, 0.6, 0.3, 1.1, 0.2, 0, 0, 0.3, 0, 0, 0.1, 0] },
+  { label: "recall", latent: [0.2, -0.4, 0.7, 0, 1.0, 0.3, 0.1, 0, 0, 0, 0.2, 0] },
+  { label: "threshold", latent: [0, 0.2, -0.3, 0.5, 0.1, 1.2, 0.4, 0.1, 0, 0, 0, 0.2] },
+];
+
+const DEFAULT_CONFIG               = {
+  D: 12,
+  reflexRate: 0.1,
+  gammaScale: 0.32,
+  tau: 0.78,
+  dwell: 2,
+  hold: 6,
+  hysteresis: 0.08,
+  summarizeEvery: 12,
+  meshCap: 48,
+  omegaAmp: 0.055,
+  stimulus: "periodic",
+  ablations: { collapse: true, memory: true, summarize: true, omega: true },
+};
+
+function mulberry32(seed        )               {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gaussian(rng              )         {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function clamp(x        , lo        , hi        )         {
+  return Math.max(lo, Math.min(hi, x));
+}
+function zeros(n        )      { return Array(n).fill(0); }
+function add(a     , b     )      { return a.map((v, i) => v + b[i]); }
+function sub(a     , b     )      { return a.map((v, i) => v - b[i]); }
+function scale(a     , s        )      { return a.map((v) => v * s); }
+function norm(a     )         { return Math.sqrt(a.reduce((s, v) => s + v * v, 0)); }
+
+function boundVec(a     )                               {
+  let clamped = false;
+  let v = a.map((x) => {
+    const y = clamp(x, -2, 2);
+    if (y !== x) clamped = true;
+    return y;
+  });
+  const n = norm(v);
+  if (n > 2) { v = scale(v, 2 / n); clamped = true; }
+  return { v, clamped };
+}
+
+function hashPsi(psi     )         {
+  const parts = psi.latent.map((x) => x.toFixed(6)).join(",");
+  const basin = psi.basinId ?? -1;
+  const raw = `${psi.id}|${psi.t}|${parts}|${psi.coherence.toFixed(6)}|${psi.fluxEnergy.toFixed(6)}|${basin}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function seedToInt(seed                 )         {
+  if (typeof seed === "number") return seed >>> 0;
+  let h = 0;
+  const s = seed.replace(/^0x/i, "");
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) >>> 0;
+  return h || 1;
+}
+
+function isInt(n        )          { return Number.isInteger(n); }
+
+function validateConfig(cfg              )       {
+  if (cfg.D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${cfg.D}). Basins are fixed at twelve dimensions.`);
+  if (!Number.isFinite(cfg.reflexRate) || cfg.reflexRate < 0 || cfg.reflexRate > 1) throw new Error(`reflexRate must be finite in [0,1], got ${cfg.reflexRate}`);
+  if (!Number.isFinite(cfg.tau) || cfg.tau < 0 || cfg.tau > 1) throw new Error(`tau must be finite in [0,1], got ${cfg.tau}`);
+  if (!Number.isFinite(cfg.dwell) || !isInt(cfg.dwell) || cfg.dwell < 1) throw new Error(`dwell must be integer >= 1, got ${cfg.dwell}`);
+  if (!Number.isFinite(cfg.hold) || !isInt(cfg.hold) || cfg.hold < 0) throw new Error(`hold must be integer >= 0, got ${cfg.hold}`);
+  if (!Number.isFinite(cfg.hysteresis) || cfg.hysteresis < 0) throw new Error(`hysteresis must be finite >= 0, got ${cfg.hysteresis}`);
+  if (!Number.isFinite(cfg.summarizeEvery) || !isInt(cfg.summarizeEvery) || cfg.summarizeEvery < 1) throw new Error(`summarizeEvery must be integer >= 1, got ${cfg.summarizeEvery}`);
+  if (!Number.isFinite(cfg.meshCap) || !isInt(cfg.meshCap) || cfg.meshCap < 1) throw new Error(`meshCap must be integer >= 1, got ${cfg.meshCap}`);
+  if (!Number.isFinite(cfg.omegaAmp) || cfg.omegaAmp < 0) throw new Error(`omegaAmp must be non-negative finite, got ${cfg.omegaAmp}`);
+  if (!Number.isFinite(cfg.gammaScale)) throw new Error(`gammaScale must be finite`);
+}
+
+function initCtx(runId        , seed                 , config                        = {})      {
+  const cfg               = { ...DEFAULT_CONFIG, ...config, ablations: { ...DEFAULT_CONFIG.ablations, ...(config.ablations ?? {}) } };
+  validateConfig(cfg);
+  return {
+    runId, seed: seedToInt(seed), step: 0, phase: 0, config: cfg,
+    selfModel: zeros(cfg.D), selfModelInitialized: false, priorRho: 0.42, priorGamma: zeros(cfg.D),
+    dwellCount: 0, holdLeft: 0, mesh: [], nextMeshId: 0, stateHistory: [], trace: [],
+  };
+}
+
+function initPsi(id        , seed        , D = 12)      {
+  if (D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${D})`);
+  const rng = mulberry32(seed ^ 0x9e3779b9);
+  const latent = Array.from({ length: D }, () => (rng() * 2 - 1) * 0.6);
+  return { id, t: 0, latent: boundVec(latent).v, coherence: 0.42, fluxEnergy: 0 };
+}
+
+/**
+ * Realization-local initial condition for the lagged reflexive cache.
+ * This does not invoke Πᴽ or consume a tick; it prevents an absent prior
+ * observation from being represented as a twelve-dimensional zero state.
+ */
+function warmStartSelfModel(psi     , ctx     )       {
+  if (psi.latent.length !== ctx.config.D || psi.latent.some((value) => !Number.isFinite(value))) {
+    throw new Error(`self-model warm start requires ${ctx.config.D} finite latent components`);
+  }
+  ctx.selfModel = psi.latent.slice();
+  ctx.selfModelInitialized = true;
+}
+
+function projectReflex(psi     , ctx     )            {
+  if (!ctx.selfModelInitialized) warmStartSelfModel(psi, ctx);
+  const b = ctx.config.reflexRate;
+  ctx.selfModel = add(scale(ctx.selfModel, 1 - b), scale(psi.latent, b));
+  const conf = Math.exp(-norm(sub(psi.latent, ctx.selfModel)));
+  return { latent: ctx.selfModel.slice(), selfModel: ctx.selfModel.slice(), confidence: conf };
+}
+
+function stimulusVec(stim          , t        , D        , rng              )      {
+  const v = zeros(D);
+  const w = (t % 64) / 64;
+  if (stim === "quiet") return v;
+  if (stim === "align") { for (let i = 0; i < D; i++) v[i] = 0.15 * Math.cos((t + i) * 0.11); }
+  else if (stim === "disrupt") { for (let i = 0; i < D; i++) v[i] = (rng() * 2 - 1) * 0.55; }
+  else if (stim === "pulse") { const p = t % 16 < 2 ? 0.7 : 0.05; for (let i = 0; i < D; i++) v[i] = p * Math.sin(i + t * 0.2); }
+  else if (stim === "periodic") { for (let i = 0; i < D; i++) v[i] = 0.22 * Math.sin(t * 0.17 + i * 0.5); }
+  else if (stim === "basin") { const b = BASINS[t % BASINS.length].latent; for (let i = 0; i < D; i++) v[i] = 0.35 * (b[i] ?? 0); }
+  return scale(v, 0.4 + 0.6 * w);
+}
+
+function omegaMu(psi     , ctx     )                {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761) ^ 0xa5a5a5a5) >>> 0);
+  const stuck = psi.coherence > 0.85 && norm(ctx.priorGamma) < 0.05;
+  const raisedBecauseStuck = stuck;
+  const amp = ctx.config.omegaAmp * (stuck ? 2.2 : 1);
+  const active = ctx.config.ablations.omega && amp > 0;
+  if (!active) return { amp: 0, kind: "inactive", active: false, raisedBecauseStuck, noise: zeros(ctx.config.D) };
+  const noise = Array.from({ length: ctx.config.D }, () => gaussian(rng) * amp);
+  return { amp, kind: "gaussian", active: true, raisedBecauseStuck, noise };
+}
+
+function sampleFlux(psi     , ctx     , recall               , omega                )             {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761)) >>> 0);
+  let data = ctx.extra.slice();
+  const om = omega ?? omegaMu(psi, ctx);
+  if (om.active) data = add(data, om.noise);
+  if (recall && ctx.config.ablations.memory) data = add(data, scale(recall.latent, 0.25 * recall.similarity));
+  return { fieldId: ctx.config.stimulus, data, timestamp: ctx.step, energy: norm(data) };
+}
+
+function gradient(psi     , flux            , ctx     )        {
+  const dPhi = sub(flux.data, psi.latent);
+  const g = 0.2 + 0.8 * psi.coherence;
+  let vec = scale(dPhi, ctx.config.gammaScale * g);
+  const mag = norm(vec);
+  if (mag > 1.4) vec = scale(vec, 1.4 / mag);
+  return { vec, magnitude: norm(vec), basis: "dPhi_proxy" };
+}
+
+function fuse(reflex           , gamma       , psi     , ctx     )         {
+  const rho = psi.coherence;
+  const mix = clamp(0.35 + 0.5 * rho, 0.2, 0.9);
+  const gate = clamp(0.15 + 0.7 * (1 - 0.45 * rho), 0.1, 1);
+  const raw = add(reflex.latent, scale(gamma.vec, gate * (1 - mix)));
+  const { v, clamped } = boundVec(raw);
+  return { psi: { ...psi, t: psi.t + 1, latent: v }, mix, gate, clamped };
+}
+
+function alignment(a     , b     )         {
+  const na = norm(a), nb = norm(b);
+  if (na < 1e-9 || nb < 1e-9) return 0;
+  const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+  return clamp((dot / (na * nb) + 1) / 2, 0, 1);
+}
+
+function rhoOf(psi     , flux            , gamma       , prior        )         {
+  const align = alignment(psi.latent, flux.data);
+  const calm = 1 / (1 + flux.energy);
+  const focus = 1 / (1 + gamma.magnitude);
+  const raw = 0.5 * align + 0.25 * calm + 0.15 * focus + 0.1 * prior;
+  return clamp(0.65 * raw + 0.35 * prior, 0, 1);
+}
+
+function entropyOf(latent     )         {
+  const bins = Array(8).fill(1e-9);
+  for (const x of latent) {
+    const i = clamp(Math.floor(((x + 2) / 4) * 8), 0, 7);
+    bins[i] += Math.abs(x) + 0.05;
+  }
+  const z = bins.reduce((s, v) => s + v, 0);
+  let h = 0;
+  for (const b of bins) { const p = b / z; h -= p * Math.log2(p); }
+  return h / 3;
+}
+
+function collapsePredicate(rho        , ctx     )          {
+  if (!ctx.config.ablations.collapse) return false;
+  if (ctx.holdLeft > 0) return false;
+  const floor = ctx.config.tau - ctx.config.hysteresis;
+  if (rho >= ctx.config.tau) ctx.dwellCount += 1;
+  else if (rho < floor) ctx.dwellCount = 0;
+  return ctx.dwellCount >= ctx.config.dwell;
+}
+
+function nearestBasin(latent     )         {
+  let best = 0, bestD = Infinity;
+  BASINS.forEach((b, i) => {
+    const d = norm(sub(latent, b.latent));
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+
+function collapse(psi     , ctx     )                                     {
+  const pre = hashPsi(psi);
+  const id = nearestBasin(psi.latent);
+  const target = BASINS[id].latent;
+  const mixed = add(scale(psi.latent, 0.18), scale(target, 0.82));
+  const next      = { ...psi, latent: boundVec(mixed).v, basinId: id, coherence: Math.max(psi.coherence, 0.82) };
+  ctx.holdLeft = ctx.config.hold + 1;
+  ctx.dwellCount = 0;
+  return {
+    psi: next,
+    event: {
+      step: ctx.step, reason: `basin:${BASINS[id].label}`,
+      preHash: pre, postHash: hashPsi(next),
+      energyDrop: Math.max(0, norm(psi.latent) - norm(next.latent)),
+      basinId: id, rho: next.coherence,
+    },
+  };
+}
+
+function summarize(ctx     )                       {
+  if (!ctx.config.ablations.summarize) return;
+  if (ctx.step === 0 || ctx.step % ctx.config.summarizeEvery !== 0) return;
+  const window = ctx.stateHistory.slice(-ctx.config.summarizeEvery);
+  if (!window.length) return;
+  const D = ctx.config.D;
+  const pooled = zeros(D);
+  let rhoSum = 0;
+  for (const s of window) {
+    for (let i = 0; i < D; i++) pooled[i] += s.latent[i];
+    rhoSum += s.rho;
+  }
+  const n = window.length;
+  for (let i = 0; i < D; i++) pooled[i] /= n;
+  const node           = { id: ctx.nextMeshId++, latent: pooled, rho: rhoSum / n, step: ctx.step };
+  ctx.mesh.push(node);
+  if (ctx.mesh.length > ctx.config.meshCap) ctx.mesh.shift();
+  return node;
+}
+
+function recall(psi     , ctx     )                           {
+  if (!ctx.config.ablations.memory || !ctx.mesh.length) return;
+  let best                          ;
+  for (const n of ctx.mesh) {
+    const sim = alignment(psi.latent, n.latent);
+    if (sim >= 0.15 && (!best || sim > best.similarity)) best = { latent: n.latent, similarity: sim, nodeId: n.id };
+  }
+  return best;
+}
+
+function xiStep(psi     , ctx     )                                                                  {
+  ctx.step = psi.t;
+  if (ctx.holdLeft > 0) ctx.holdLeft -= 1;
+
+  const reflex = projectReflex(psi, ctx);
+  const rec = recall(psi, ctx);
+  const omega = omegaMu(psi, ctx); // single evaluation per tick
+  const flux = sampleFlux(psi, ctx, rec, omega);
+  const gamma = gradient(psi, flux, ctx);
+  const fused = fuse(reflex, gamma, psi, ctx);
+  let next = fused.psi;
+  next.fluxEnergy = flux.energy;
+  next.coherence = rhoOf(next, flux, gamma, ctx.priorRho);
+
+  const drift = norm(sub(gamma.vec, ctx.priorGamma));
+  const events                  = [];
+  let collapsed = false;
+
+  if (collapsePredicate(next.coherence, ctx)) {
+    const c = collapse(next, ctx);
+    next = c.psi;
+    events.push(c.event);
+    collapsed = true;
+  }
+
+  const ent = entropyOf(next.latent);
+  const tags = ["tick", `phase:${ctx.phase}`];
+  if (collapsed) tags.push("collapse");
+  if (omega.active) tags.push("omega");
+  if (omega.raisedBecauseStuck) tags.push("omega_raised");
+
+  const frame               = {
+    runId: ctx.runId, step: ctx.step, phase: ctx.phase,
+    rho: next.coherence, phiEnergy: flux.energy, gammaMag: gamma.magnitude,
+    reflexConf: reflex.confidence, entropy: ent, drift,
+    stable: next.coherence > 0.7 && drift < 0.12,
+    collapseTriggered: collapsed, tags,
+    scalars: {
+      mix: fused.mix, gate: fused.gate, dGamma: drift,
+      stateNorm: norm(next.latent), reflexNorm: norm(reflex.latent), deltaPsi: norm(sub(next.latent, psi.latent)),
+      omegaAmp: omega.amp, omegaActive: omega.active ? 1 : 0, omegaRaised: omega.raisedBecauseStuck ? 1 : 0,
+    },
+  };
+
+  ctx.trace.push(frame);
+  ctx.stateHistory.push({ latent: next.latent.slice(), rho: next.coherence, step: ctx.step });
+  if (ctx.stateHistory.length > Math.max(ctx.config.summarizeEvery * 2, 64)) ctx.stateHistory.shift();
+  summarize(ctx);
+
+  ctx.priorRho = next.coherence;
+  ctx.priorGamma = gamma.vec.slice();
+  ctx.phase = (ctx.phase + 1) % 8;
+  return { psi_next: next, frame, events };
+}
+
+function run(n        , seed                 , config                        = {}) {
+  const ctx = initCtx("run", seed, config);
+  let psi = initPsi("ψ", ctx.seed, ctx.config.D);
+  warmStartSelfModel(psi, ctx);
+  const frames                 = [];
+  const events                  = [];
+  const hashes           = [hashPsi(psi)];
+  for (let i = 0; i < n; i++) {
+    const out = xiStep(psi, ctx);
+    psi = out.psi_next;
+    frames.push(out.frame);
+    events.push(...out.events);
+    hashes.push(hashPsi(psi));
+  }
+  return { psi, ctx, frames, events, hashes };
+}
+
+
+function tokenInput(r){
+ let top=Object.entries(r.top).sort((a,b)=>b[1]-a[1]),pr=Math.exp(r.logp),hi=Math.exp(top[0][1]),gap=hi-Math.exp(top[1][1])
+ let h=2166136261;for(let ch of r.token)h=Math.imul(h^ch.codePointAt(0),16777619)
+ return [pr-.5,hi-.5,gap-.5,...Array.from({length:9},(_,i)=>(h>>i&1)?.3:-.3)]
+}
+const avg=v=>v.reduce((a,b)=>a+b,0)/v.length
+function equal(a,b){
+ if(typeof a==='number')return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9
+ if(a&&typeof a==='object')return !!b&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]))
+ return a===b
+}
+function replay(rows,after=-1){
+ let c=initCtx('local',120202),p=initPsi('token',c.seed);warmStartSelfModel(p,c)
+ return rows.map((r,i)=>{
+  if(after>=0&&i>after)c.config.ablations.memory=false
+  if(!r||typeof r.token!=='string'||!r.top||typeof r.top!=='object'||Array.isArray(r.top)||Object.keys(r.top).length<2||Object.keys(r.top).length>1024||![r.logp,...Object.values(r.top)].every(n=>Number.isFinite(n)&&n<=0)||!Number.isFinite(r.ms)||!Array.isArray(r.stimulus)||r.stimulus.length!==12||!r.stimulus.every(Number.isFinite))throw Error('Invalid token data at step '+i)
+  const total=Object.values(r.top).reduce((s,x)=>s+Math.exp(x),0)
+  const listed=Object.hasOwn(r.top,r.token)
+  if(total>1.001||(listed?Math.abs(r.logp-r.top[r.token])>.001:Math.exp(r.logp)+total>1.001||r.logp>Math.min(...Object.values(r.top))+.001))throw Error('Inconsistent probabilities at step '+i)
+  const rec=recall(p,c),bias=rec?avg(scale(rec.latent,.25*rec.similarity)):0
+  c.extra=r.stimulus.slice()
+  let result=xiStep(p,c);p=result.psi_next
+  if(after<0&&(!equal(tokenInput(r),r.stimulus)||!equal(result.frame,r.frame)||!equal(p.latent,r.latent)))throw Error('Replay mismatch at step '+i+'. Export disabled.')
+  return {frame:result.frame,latent:p.latent,rec,bias}
+ })
+}
+
+function syntheticMeter(){
+ const text=[
+  'This is a synthetic token sequence. The words were written for a replay demonstration. All synthetic scores and simulated timing values are invented. You can inspect each choice, move the playback slider and compare a second simulation with recall disabled.',
+  'Each step supplies twelve numbers to an external observer. Some numbers encode the probability of the chosen word and its alternatives. The rest come from a deterministic hash of the token. The observer updates its state and can store short summaries of earlier states.',
+  'Move the slider to step 118. Turn off recall there and advance the cursor. The comparison receives the same sequence of words at every step. Only its access to earlier summaries changes. The dashed curves show this second trajectory alongside the original.',
+  'Save this example as Meter JSON to try it in the recall comparison. Open the BlackBox trace to inspect the scores for individual tokens. Neither operation sends a prompt or runs a language model.'
+ ].join(' ')
+ const tokens=text.match(/\s*\S+/g)
+ const ctx=initCtx('local',120202)
+ let state=initPsi('token',ctx.seed)
+ warmStartSelfModel(state,ctx)
+ const rows=tokens.map((token,i)=>{
+  const p=.40+.34*(.5+.5*Math.cos(i*.31)), q=.13+.05*Math.sin(i*.57)
+  const alt=[' amber',' indigo',' jade',' coral'][i%4]
+  const nonTop=(i%9===4)
+  const top={[token]:Math.log(nonTop?q:p),[alt]:Math.log(nonTop?p:q),' violet':Math.log(.05)}
+  const row={token,logp:top[token],top,ms:(i+1)*65}
+  ctx.extra=tokenInput(row)
+  const res=xiStep(state,ctx);state=res.psi_next
+  return {...row,stimulus:ctx.extra,frame:res.frame,latent:state.latent}
+ })
+ return {engine:'R12 external token adapter v1',model:'Synthetic demo',seed:120202,complete:true,
+   seedScope:'R12 external simulation only',runs:[{n:rows.length,stream:false,mode:'Synthetic',prompt:'Artificial example for local playback.',rows,best:Object.entries(rows.at(-1).top).sort((a,b)=>b[1]-a[1])[0][0].trim(),
+   delivery:{answerTokens:rows.length,captureLimit:false,live:false}}]}
+}
+const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length
+let rows,on,off,K
+function simulate(a,cut){
+ const c=initCtx('local',120202);let p=initPsi('token',c.seed);warmStartSelfModel(p,c)
+ return a.map((r,i)=>{
+  if(i>cut)c.config.ablations.memory=false
+  c.extra=r.stimulus.slice()
+  const hit=!!recall(p,c),y=xiStep(p,c);p=y.psi_next
+  return {rho:y.frame.rho,reflexConf:y.frame.reflexConf,stable:+y.frame.stable,collapse:+y.frame.collapseTriggered,hit:+hit,latent:p.latent}
+ })
+}
+function load(a,name){
+ if(!Array.isArray(a)||a.length<2||a.length>256||!a.every((r,i)=>r.frame.step===i&&Array.isArray(r.stimulus)&&r.stimulus.length===12&&r.stimulus.every(Number.isFinite)&&Array.isArray(r.latent)&&r.latent.length===12))throw Error('Choose a Meter recording with 2 to 256 token rows.')
+ replay(a)
+ let baseline=simulate(a,Infinity)
+ const close=(x,y)=>Number.isFinite(y)&&Math.abs(x-y)<=1e-9
+ if(!a.every((r,i)=>{let b=baseline[i];return close(b.rho,r.frame.rho)&&close(b.reflexConf,r.frame.reflexConf)&&b.stable===+r.frame.stable&&b.collapse===+r.frame.collapseTriggered&&b.latent.every((x,j)=>close(x,r.latent[j]))}))throw Error('Baseline mismatch. The previous comparison is still displayed.')
+ rows=a;on=baseline
+ txt('error','');txt('source',name+' · '+a.length+' steps · baseline verified')
+ $('cut').max=a.length-2;$('cut').value=a.length>=120?118:Math.min(12,a.length-2);$('target').disabled=a.length<120;update()
+}
+function plot(k){
+ let vals=[...on,...off].map(z=>z[k]),mn=Math.min(...vals),mx=Math.max(...vals)
+ let lo=Math.max(0,mn-.01),hi=Math.min(1,mx+.01),x=i=>57+335*i/(on.length-1),y=v=>16+(hi-v)*165/(hi-lo)
+ let s='<svg viewBox="0 0 410 215" role="img" aria-label="'+k+' by step">'
+ for(let v of [lo,(hi+lo)/2,hi])s+='<path stroke="#33505b" d="M57 '+y(v)+' H392"/><text fill="#b5cdd6" font-size="13" x="5" y="'+(y(v)+4)+'">'+v.toFixed(3)+'</text>'
+ s+='<path stroke="#eaf6f6" opacity=".65" stroke-dasharray="2 3" d="M'+x(K)+' 10V186"/>'
+ for(let [series,color,dash] of [[on,'#5fe0ca','none'],[off,'#ffcb77','5 3']])s+='<polyline points="'+series.map((z,i)=>x(i)+','+y(z[k])).join(' ')+'" stroke="'+color+'" stroke-width="2" stroke-dasharray="'+dash+'" fill="none"/>'
+ for(let i of [0,on.length-1])s+='<text x="'+x(i)+'" y="204" text-anchor="middle" font-size="13" fill="#b5cdd6">'+i+'</text>'
+ $(k).innerHTML=s+'</svg>'
+}
+function update(){
+ K=+$('cut').value;off=simulate(rows,K);txt('at',K)
+ let n=on.length-K-1
+ txt('warning',on.length<120?'Comparing after step 118 needs at least 120 tokens. Choose an earlier step.':K===118?'Recall switches off at step 119.':'Recall switches off at step '+(K+1)+'.')
+ txt('window','Steps '+(K+1)+'–'+(on.length-1)+' · '+n+' paired observations')
+ $('stats').innerHTML=[['rho','Mean coherence'],['reflexConf','Mean P_Conf'],['stable','Stable steps'],['collapse','Collapses'],['hit','Steps with recall']].map(([k,label],j)=>{
+  let [a,b]=[on,off].map(s=>{let v=s.slice(K+1).map(r=>r[k]);return j<2?mean(v):v.reduce((t,x)=>t+x,0)})
+  let f=z=>j<2?z.toFixed(4):String(z)
+  return '<tr><td>'+label+'</td><td>'+f(a)+'</td><td>'+f(b)+'</td><td>'+(b>a?'+':'')+f(b-a)+'</td></tr>'
+ }).join('')
+ let i=on.findIndex((r,t)=>r.latent.some((x,j)=>Math.abs(x-off[t].latent[j])>1e-9))
+ txt('match',i<0?'No state difference detected.':'The first state difference occurs at step '+i+'.')
+ plot('rho');plot('reflexConf')
+}
+$('cut').oninput=update;$('target').onclick=()=>{$('cut').value=118;update()}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{
+ if(f.size>33554432)throw Error('Choose a smaller Meter JSON.')
+ let d=JSON.parse(await f.text()),r=d.runs?.[0]
+ if(d.engine!=='R12 external token adapter v1'||d.seed!==120202||!r||!Array.isArray(d.runs)||d.runs.length!==1||typeof d.model!=='string')throw Error('Use Save Meter JSON for a single completion.')
+ load(r.rows,String(d.model)+' · '+String(r.mode)+(d.complete?'':' · partial'))
+ }catch(err){txt('error','File rejected. The previous comparison remains visible. '+err.message)}finally{e.target.value=''}
+}
+$('open').onclick=()=>$('file').click()
+$('reset').onclick=()=>load(syntheticMeter().runs[0].rows,'Synthetic demo')
+$('csv').onclick=()=>{
+ const keys=['rho','reflexConf','stable','collapse','hit']
+ let lines=[['step','cut_after',...keys.map(k=>k+'_on'),...keys.map(k=>k+'_off')],...on.map((z,i)=>[i,K,...keys.map(k=>z[k]),...keys.map(k=>off[i][k])])]
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.map(l=>l.join(',')).join('\r\n')],{type:'text/csv'}));link.download='R12-after-'+K+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+$('reset').onclick()
+</script></html>

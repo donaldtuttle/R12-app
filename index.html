@@ -1,0 +1,2813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YPUiYrMxRV1+aNPa5AxuQr2qkDmX2Dq6bfaGNqi1qtk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0e11">
+<meta name="description" content="Run a 12-dimensional simulation, compare memory on and off, inspect collapses and replay runs in BlackBox. All calculations run locally.">
+<title>R¹² Simulator · QOSMOS</title>
+<style>:root{
+ color-scheme:dark;--bg:#0a0d10;--panel:#111519;--raised:#1a2025;--line:#283036;
+ --text:#edf3f3;--muted:#a2aeb5;--dim:#88969e;--mint:#79e8c0;--blue:#8eaffc;--gold:#f7bf72;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--pad:22px;
+ font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg)
+}
+*{box-sizing:border-box}
+[hidden],.symbols{display:none!important}
+body,h1,h2,h3,p{margin:0}
+body{padding-bottom:env(safe-area-inset-bottom)}
+a,button,select,summary,input{touch-action:manipulation}
+button,input,select{font:inherit;color:inherit;border:1px solid #333c42;border-radius:7px;background:#181e22;min-width:0}
+button,select,summary,input[type=checkbox],input[type=range]{cursor:pointer}
+button,select{font-size:13px;font-weight:500;min-height:37px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;white-space:nowrap;transition:background-color .15s,border-color .15s}
+button:enabled:hover{background:#252d32;border-color:#526068}
+button:disabled,select:disabled{opacity:.48;cursor:default}
+button.mint,button.light{background:var(--mint);border-color:transparent;color:#092119;font-weight:650}
+button.light{background:#1b302b;color:#9af0d1;border-color:#365e51;gap:0}
+button.light svg{margin-right:7px}
+button.light .suffix{margin-left:.3em}
+button.light:enabled:hover{background:#284b3f}
+button.mint:enabled:hover{background:#a6f9da}
+.bare{color:var(--muted);border-color:transparent;background:none}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+select{padding:0 28px 0 11px;appearance:none;background:#161b20 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a2aeb5' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center/10px no-repeat}
+select:enabled:hover{background-color:#252d32;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a2aeb5' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+svg{height:17px;width:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rotate{transform:rotate(180deg)}
+.wrap{width:min(94%,1480px);margin:auto}
+header{border-bottom:1px solid var(--line);background:#0e1215}
+.top,.brand,nav,nav a,.actions,.tools,.group,.title,.legend,.key,.sub,.bottom,.seekers,.lower,footer,.modalActions,.seedrow{display:flex;align-items:center}
+.top{height:74px;gap:32px}
+.brand{gap:13px}
+.mark{width:38px;height:34px;stroke:var(--mint);stroke-width:1.9}
+h1{font-size:23px;letter-spacing:-.8px;font-weight:700;white-space:nowrap}
+h1 span{font-weight:500;letter-spacing:-.65px}
+nav{gap:24px;padding-left:28px;border-left:1px solid #32393f}
+nav a{font-size:13px;gap:4px;color:#b6c1c7;font-weight:500;min-height:24px}
+nav svg{width:14px;height:14px;color:var(--dim)}
+nav a:hover{color:var(--mint);text-decoration:none}
+.actions{margin-left:auto;gap:10px}
+.tools{padding:21px 0;gap:20px}
+.group{gap:8px}
+#run{min-width:92px}
+.inputs{border-left:1px solid var(--line);padding-left:20px}
+.inputs label,.seed{color:var(--muted);font-size:13px;margin-right:3px}
+.seed b{font:13px var(--mono);color:var(--text);display:inline-block;max-width:110px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;vertical-align:middle;margin:0 5px 0 4px}
+.setup{margin-left:auto}
+#reset{width:38px;padding:0}
+#pulse[aria-pressed=true],#compare[aria-pressed=true]{color:var(--mint);background-color:#172e27;border-color:#447b69}
+#status{padding:12px 15px;font-size:13px;border:1px solid #345246;background:#11231f;color:#bef2e2;border-radius:8px;margin-bottom:16px;overflow-wrap:anywhere}
+#status.err{color:#ffd2b0;background:#32201b;border-color:#704733}
+.workspace{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(356px,1fr);gap:16px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:19px var(--pad);min-width:0}
+.title{gap:12px;min-height:32px}
+h2{font-size:17px;font-weight:550;letter-spacing:-.38px}
+h3{font-size:13px;font-weight:550;letter-spacing:.02px}
+.landscape{position:relative;display:flex;flex-direction:column;min-height:clamp(416px,32vw,510px);background:radial-gradient(ellipse at 48% 53%,#12232970 0%,transparent 72%),#0f1418}
+.seg{display:flex;margin-left:auto;border:1px solid var(--line);background:#0b0f12;border-radius:8px;padding:3px}
+.seg button{min-height:26px;font-size:12px;color:var(--muted);background:transparent;padding:0 11px;border:0;border-radius:5px}
+.seg button[aria-pressed=true]{color:#f1f7f8;background:#283036;box-shadow:0 1px 3px #03040599}
+#field{position:relative;flex:1;margin:0 -9px;min-height:245px}
+canvas{display:block;position:absolute;width:100%;height:100%;inset:0}
+.legend{gap:18px;font-size:12px;color:var(--muted)}
+.key{gap:7px;white-space:nowrap}
+.dash{height:2px;width:18px;border-radius:2px;background:var(--mint)}
+i.dash.blue{background:var(--blue)}
+.diamond{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);border-radius:1px}
+#rangeLabel,#hash,.sub span,#memory,.tag,#eventCount{margin-left:auto;font:12px var(--mono);color:var(--muted)}
+#rangeLabel,#hash,.sub span{color:var(--dim)}
+.inspection{display:flex;flex-direction:column}
+.tag{margin-left:0;display:flex;align-items:center;gap:6px;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#a2aeb5}
+.tag.live{color:var(--mint)}.tag.live:before{background:var(--mint);box-shadow:0 0 8px #79e8c07a}
+.readings,.stats,#axes{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.readings{margin-top:15px}
+.readings>div{color:var(--mint)}
+.readings>div.blue{color:var(--blue)}
+.readings span{font-size:13px;color:#bac6cc;display:flex;gap:8px;align-items:center}
+.readings i{background:var(--mint);width:7px;height:7px;border-radius:50%}
+.blue i{background:var(--blue)}
+.readings b{font:500 clamp(29px,2.4vw,37px)/1.34 var(--mono);letter-spacing:-1.35px}
+.stats{margin:10px 0 15px;font-size:12px;color:var(--muted)}
+.stats div{display:flex;justify-content:space-between;gap:3px;align-items:center}
+.stats strong{color:var(--text);font:13px var(--mono)}
+#count{color:var(--gold)}
+.sub,.bottom{border-top:1px solid var(--line);justify-content:space-between}
+.sub{padding-top:13px}.sub span{text-transform:capitalize}
+#axes{grid-template-rows:repeat(6,1fr);grid-auto-flow:column;margin:8px 0 11px;flex:1}
+.axis{display:grid;grid-template-columns:17px 1fr 53px;align-items:center;gap:7px;font:12px var(--mono);min-height:21px;color:var(--dim)}
+.axis i{height:4px;background:#242c31;position:relative;border-radius:2px}
+.axis i:after{content:"";position:absolute;background:#859298;top:-2px;bottom:-2px;width:1px;left:50%}
+.axis u{position:absolute;top:0;bottom:0;background:#65caac;border-radius:1px}
+.axis b{font-weight:400;text-align:right;color:#dae3e6}
+.bottom{padding-top:13px;gap:6px}
+#memory{margin:0;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#compare,.seekers button{min-height:31px;font-size:12px;padding:0 10px}
+#compare{color:#bce6d9}
+.timeline,.comparison{margin-top:16px}
+.timeline .title{gap:25px}
+.seekers{gap:8px;margin-left:auto}
+.seekers button:not(#latest){padding:0;width:31px}
+.seekers svg{width:14px}
+#position{font:12px var(--mono);color:#c8d5da;text-align:center;min-width:70px}
+#plot{margin:12px 0 0;height:clamp(125px,15vh,180px);position:relative}
+#seek{opacity:0;position:absolute;appearance:none;left:23px;top:0;width:calc(100% - 27px);height:100%;margin:0;padding:0;cursor:crosshair}
+#seek::-webkit-slider-thumb{appearance:none;width:16px;height:100%}
+#plot:has(:focus-visible){outline:2px solid var(--mint);outline-offset:4px}
+.comparison .title,.modalActions,footer{justify-content:space-between}
+.comparison p,dialog p{color:#b1bfc6;font-size:14px;line-height:1.55;margin:13px 0}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font:13px var(--mono)}
+td,th{padding:9px 12px;white-space:nowrap;border-top:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{color:var(--muted);font-weight:400}
+tr.active{color:var(--mint)}
+.lower{align-items:flex-start;padding:12px 0;gap:12px;border-bottom:1px solid var(--line)}
+details{min-width:0;flex:1}
+summary{color:#c9d4da;padding:9px 0;font-weight:500;font-size:13px}
+summary::marker{color:var(--dim)}
+summary span{padding-left:7px}
+#eventCount{color:var(--gold)}
+#eventList{display:flex;flex-wrap:wrap;gap:8px;max-height:145px;overflow:auto;margin:5px 0;color:var(--muted)}
+#eventList button{font:12px var(--mono);color:var(--gold);min-height:32px}
+footer{padding:15px 0 28px;font-size:12px;color:var(--dim);gap:5px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+dialog{border-radius:14px;border:1px solid #36454e;color:inherit;background:#12181c;padding:24px;width:min(92%,540px);max-height:89dvh}
+dialog::backdrop{background:#030507bf;backdrop-filter:blur(6px)}
+dialog .title{justify-content:space-between}dialog h2{font-size:21px}
+dialog .title .close{font-size:22px;width:34px;min-height:34px;background:none}
+dialog h3{font-size:15px;margin-top:20px}
+dialog label,legend{display:block;color:#b2c3ca;font-size:13px}
+dialog input:not([type=checkbox]),dialog select{width:100%;height:39px;margin-top:5px;color:var(--text);padding-left:10px;font-size:15px}
+.seedrow{gap:10px;align-items:flex-end}.seedrow label{flex:1}
+.formgrid,fieldset{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+fieldset{border:1px solid var(--line);border-radius:7px;padding:14px;gap:14px}
+fieldset label{display:flex;align-items:center;gap:8px;cursor:pointer;color:#d0dbde}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--mint);margin:0}
+#formError{color:#ffc494}
+#reports div{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px}
+#reports b{font:12px var(--mono);color:var(--mint)}
+#reports b.fail{color:var(--gold)}
+@media(max-width:1080px){
+ :root{--pad:17px}.tools{gap:12px}.inputs{padding-left:12px}.group{gap:6px}.group button{padding:0 9px}#run{min-width:80px}
+ .workspace{grid-template-columns:minmax(0,1.5fr) minmax(336px,1fr);gap:12px}.timeline,.comparison{margin-top:12px}
+ .seed b{max-width:75px}.readings,.stats,#axes{column-gap:19px}
+}
+@media(max-width:945px){
+ .tools{flex-wrap:wrap;padding:14px 0}.setup{gap:8px}.transport{flex:1}.inputs{border:0;padding:0}.seed{display:none}
+ .top{gap:18px}nav{gap:16px;padding-left:17px}.actions{gap:6px}.actions button{padding:0 10px}
+ .landscape{min-height:355px}.landscape .legend{gap:12px}.inspection{padding:15px}
+ #rangeLabel{font-size:11px}
+}
+@media(max-width:840px){
+ .wrap{width:94%}.workspace{grid-template-columns:minmax(0,1fr)}
+ .landscape{min-height:clamp(320px,55vw,410px)}
+ .tools{display:grid;grid-template-columns:1fr auto}.group{gap:8px}.setup{grid-column:2;grid-row:1}.inputs{grid-column:1/-1}
+ .seed{display:block}.inputs select{flex:1}#pulse{min-width:90px}
+ .inspection{display:grid;grid-template-columns:1fr 1.1fr;gap:0 26px;padding:18px}
+ .inspection .title,.bottom{grid-column:1/-1}.readings,.stats{display:flex;flex-direction:column;gap:13px}
+ .stats{gap:8px;margin:8px 0 14px}.sub{grid-column:2;grid-row:2;border:0;padding:14px 0 0;align-self:start}
+ #axes{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;margin:39px 0 12px}.axis{flex:1;min-height:16px;font-size:11px}
+ .actions #guide span{display:none}.top{height:65px}.brand{gap:8px}h1{font-size:21px}
+}
+@media(max-width:690px){
+ .top{height:auto;padding:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:9px 4px}
+ nav{grid-column:1/-1;grid-row:2;border:0;padding:0 0 7px;gap:19px}nav a{min-height:28px}
+ .actions button{font-size:12px;min-height:36px;padding:0 8px;gap:5px}.actions .suffix{display:none}.actions button.light svg{margin:0}
+ .mark{width:30px;height:29px}h1{font-size:19px}.actions #guide{padding:0 4px}
+ .timeline .title{flex-wrap:wrap;gap:10px}.timeline .legend{order:3;width:100%}
+ .tools{gap:9px 6px}.seed{display:none}.group{gap:6px}
+ .setup button,.transport button{padding:0 8px}.transport #run{min-width:68px}#reset{width:34px}
+ .group button,.group select{min-height:38px;font-size:13px}
+ .landscape{min-height:300px}#field{min-height:210px}
+}
+@media(max-width:515px){
+ :root{--pad:13px}.tools{display:flex;gap:9px;flex-wrap:wrap}.transport{flex:none;width:100%}.transport>*{flex:1}.transport #speed{flex:0 0 74px}
+ .inputs{flex:1;gap:6px}.inputs label{display:none}#pulse{min-width:0}
+ .setup{gap:6px}.group button{gap:4px}.group button,.group select{min-height:40px}
+ .panel{padding:13px}.title{gap:7px}h2{font-size:16px}.seg button{padding:0 9px;font-size:12px}
+ .landscape{min-height:292px}.landscape .legend{gap:11px;font-size:11px}.key{gap:5px}
+ .inspection{gap:0 18px;grid-template-columns:1fr 1.04fr}.readings{margin-top:9px;gap:8px}.readings b{font-size:27px}
+ .sub{padding-top:10px}.sub span{font-size:11px}#axes{margin-top:34px}.axis{gap:4px}
+ .stats div,.stats strong{font-size:12px}.stats{margin-top:12px}
+ .seekers{gap:4px}.seekers button:not(#latest){width:29px}.seekers #latest{padding:0 7px}.timeline .title{gap:9px}
+ #rangeLabel{font-size:10px}.timeline #plot{height:122px}footer{font-size:11px}.comparison .title{flex-wrap:wrap}
+ dialog{padding:17px}dialog input:not([type=checkbox]),dialog select{font-size:16px}fieldset{padding:10px;gap:12px 6px}fieldset label{font-size:12px}
+}
+@media(max-width:380px){
+ .actions button:not(#guide) svg{display:none}.actions #guide svg{display:block}.actions{gap:4px}.mark{width:24px}
+ .setup #settings svg,#pulse svg{display:none}.sub span{display:none}.legend .dash{width:13px}
+ #compare{font-size:11px;padding:0 7px}.inspection{column-gap:12px}.axis{grid-template-columns:14px 1fr 43px}
+ .title h2{font-size:15px}.timeline .title{gap:3px}.seg button{padding:0 6px}.landscape .legend{gap:10px}
+}
+
+#inspectBB{color:var(--mint);font-size:12px;min-height:32px;padding:0 10px;background:#162922;border-color:#315349}
+#inspectBB:hover{background:#203e33}#inspectBB svg{width:14px;height:14px}
+.landscape .legend{min-height:32px}
+@media(max-width:1100px) and (min-width:841px), (max-width:520px){
+ .landscape .legend:has(#inspectBB:not([hidden])) #rangeLabel{display:none}
+ #inspectBB{margin-left:auto}
+}
+@media(max-width:370px){
+ #inspectBB{font-size:11px;padding:0 6px}#inspectBB svg{display:none}.landscape .legend{gap:9px}
+}
+@media(max-width:515px){footer{flex-direction:column;align-items:flex-start}}
+
+#blackboxPanel{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;inset:0;margin:0;padding:0;border:0;background:#090b0d;color:#dfebeb;border-radius:0;overflow:hidden}
+#blackboxPanel[open]{display:flex;flex-direction:column}
+#blackboxPanel iframe{display:block;width:100%;flex:1;min-height:0;border:0}
+.panelBar{display:flex;gap:12px;align-items:center;justify-content:space-between;font:12px/1.4 system-ui,sans-serif;color:#b7c7c7;padding:6px 12px;border-bottom:1px solid #263238}
+.panelBar button{color:#9beac8;font:13px/1.4 system-ui,sans-serif;background:#152520;border:1px solid #35584b;padding:7px 12px;border-radius:6px}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="exportI" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="openI" viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h8v3M3 19l3-8h16l-3 8z"/></symbol>
+<symbol id="playI" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3v18l15-9z"/></symbol>
+<symbol id="pauseI" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="stepI" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 4v16l13-8z"/><path stroke-width="2.5" d="M19 5v14"/></symbol>
+<symbol id="setupI" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></symbol>
+<symbol id="resetI" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 .7 8"/></symbol>
+<symbol id="pulseI" viewBox="0 0 24 24"><path d="M2 13h5l3-10 4 18 3-8h5"/></symbol>
+<symbol id="guideI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.3 2.7c-1 .5-1.3 1-1.3 2M12 17v.1"/></symbol>
+<symbol id="nextI" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="externalI" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="compareI" viewBox="0 0 24 24"><path d="M4 6h5l6 12h5m-4-4 4 4-4 4M4 18h5l1-2m4-8 1-2h5m-4-4 4 4-4 4"/></symbol>
+</svg>
+<header><div class="wrap top">
+<div class="brand"><svg class="mark" viewBox="0 0 42 34" aria-hidden="true"><path d="m1 21 9-11 9 6 10-14 12 8M1 26l9-11 9 6L29 7l12 8M1 31l9-11 9 6 10-14 12 8M8 28l2-3 9 6 10-14 10 6"/></svg><h1>R¹² <span>Simulator</span></h1></div>
+<nav aria-label="Companion apps"><a href="https://donaldtuttle.github.io/BlackBox-app/" target="_blank" rel="noopener noreferrer">BlackBox <svg><use href="#externalI"/></svg></a><a href="https://donaldtuttle.github.io/R12-app/meter/" target="_blank" rel="noopener noreferrer">AI Meter <svg><use href="#externalI"/></svg></a></nav>
+<div class="actions"><button id="guide" class="bare" aria-label="Guide"><svg><use href="#guideI"/></svg><span>Guide</span></button>
+<button id="load"><svg><use href="#openI"/></svg>Load</button><input type="file" id="file" hidden accept=".json,application/json">
+<button id="export" class="light"><svg><use href="#exportI"/></svg>Export<span class="suffix"> JSON</span></button></div>
+</div></header>
+<main class="wrap">
+<section class="tools" aria-label="Run controls">
+<div class="group transport">
+<button class="mint" id="run"><svg><use href="#playI"/></svg><span>Run</span></button>
+<button id="step"><svg><use href="#stepI"/></svg>Step</button>
+<button id="skip" title="Advance 32 steps">+32</button>
+<select id="speed" aria-label="Steps per second" title="Steps per second"><option value="1">1 Hz</option><option value="4">4 Hz</option><option value="12" selected>12 Hz</option><option value="30">30 Hz</option><option value="60">60 Hz</option></select>
+</div>
+<div class="group inputs">
+<label for="stim">Stimulus</label><select id="stim"><option value="periodic">Periodic</option><option value="align">Align</option><option value="disrupt">Disrupt</option><option value="basin">Basin</option><option value="quiet">Quiet</option></select>
+<button id="pulse" title="Queue a single pulse for the next new step"><svg><use href="#pulseI"/></svg><span>Pulse</span></button>
+</div>
+<div class="group setup">
+<span class="seed">Seed <b id="seedLabel"></b></span>
+<button id="reset" title="Reset to the initial state" aria-label="Reset simulation"><svg><use href="#resetI"/></svg></button>
+<button id="settings"><svg><use href="#setupI"/></svg>Setup</button>
+</div>
+</section>
+<div id="status" role="status" hidden></div>
+<div class="workspace">
+<section class="panel landscape">
+<div class="title"><h2>State history</h2><div class="seg"><button id="water" aria-pressed="true">Waterfall</button><button id="map" aria-pressed="false">Heatmap</button></div></div>
+<div id="field"><canvas id="scene" role="img" aria-label="Twelve state coordinates over time"></canvas></div>
+<div class="legend"><span class="key"><i class="dash"></i>State</span><span class="key"><i class="diamond"></i>Collapse</span><span id="rangeLabel"></span><button id="inspectBB" hidden title="Open the full session in BlackBox on this device">Inspect in BlackBox <svg><use href="#externalI"/></svg></button></div>
+</section>
+<section class="panel inspection" aria-label="Current state">
+<div class="title"><h2 id="stepLabel">Step</h2><span id="phase" class="tag"></span><span id="hash" aria-label="Diagnostic state hash"></span></div>
+<div class="readings">
+<div><span><i></i>Coherence ρ</span><b id="rho"></b></div><div class="blue"><span><i></i>P_Conf</span><b id="conf"></b></div>
+</div>
+<div class="stats"><div>Stable steps <strong id="stable"></strong></div><div>Collapses <strong id="count"></strong></div></div>
+<div class="sub"><h3>State vector</h3><span id="applied"></span></div>
+<div id="axes"></div>
+<div class="bottom"><span id="memory"></span><button id="compare" aria-pressed="false"><svg><use href="#compareI"/></svg>Compare memory</button></div>
+</section>
+</div>
+<section class="panel comparison" id="variant" hidden>
+<div class="title"><h2>Memory comparison</h2><button id="exportOther"><svg><use href="#exportI"/></svg>Export alternate</button></div>
+<p id="paired"></p><div class="tablewrap"><table><thead><tr><th>Recall</th><th>Mean ρ</th><th>Mean P_Conf</th><th>Stable</th><th>Collapses</th></tr></thead><tbody id="results"></tbody></table></div>
+</section>
+<section class="panel timeline">
+<div class="title"><h2>Timeline</h2><div class="legend"><span class="key"><i class="dash"></i>Coherence</span><span class="key"><i class="dash blue"></i>P_Conf</span></div>
+<div class="seekers"><button id="prev" aria-label="Previous step"><svg class="rotate"><use href="#nextI"/></svg></button><output id="position"></output><button id="next" aria-label="Next recorded step"><svg><use href="#nextI"/></svg></button><button id="latest">Latest</button></div></div>
+<div id="plot"><canvas id="trace" aria-hidden="true"></canvas><input type="range" min="0" max="95" step="1" value="95" id="seek" aria-label="Inspect recorded step"></div>
+</section>
+<div class="lower">
+<details id="events"><summary><span>Collapse events</span><span id="eventCount"></span></summary><div id="eventList"></div></details>
+<button id="verify" class="bare">Check session</button>
+</div>
+<footer><span>QOSMOS · Public Typed Realization A</span><a target="_blank" rel="noopener noreferrer" href="https://donaldtuttle.github.io/R12-app/suite.html">Open all three apps in one tab ↗︎</a><span>Local session · <a href="https://github.com/donaldtuttle/qoft-calculus/tree/0f440d8d45ea078c61f2fe06ee0a6b9b0f2646bd" target="_blank" rel="noopener noreferrer">Engine 0f440d8 ↗︎</a></span></footer>
+</main>
+<dialog id="config" aria-labelledby="configTitle"><form id="configForm">
+<div class="title"><h2 id="configTitle">Simulation setup</h2><button type="button" class="close" aria-label="Cancel">×</button></div>
+<p>Start from the seed with a new configuration. Export first to keep the current run.</p>
+<div class="seedrow"><label>Seed<input id="newSeed" required maxlength="128" autocomplete="off"></label><button id="random" type="button">Randomize</button></div>
+<div class="formgrid"><label>Stimulus<select id="newStim"></select></label><label>Initial steps<input id="length" type="number" min="0" max="16384" value="96" required></label></div>
+<fieldset id="switches"><legend>Mechanisms</legend></fieldset>
+<details><summary>Engine parameters</summary><div class="formgrid" id="params"></div></details>
+<p id="formError" role="alert"></p><div class="modalActions"><button type="button" id="defaults">Defaults</button><button type="submit" class="mint">Start new run</button></div>
+</form></dialog>
+<dialog id="manual" aria-labelledby="manualTitle"><div class="title"><h2 id="manualTitle">Using the simulator</h2><button class="close" aria-label="Close guide">×</button></div>
+<p>The opening run contains 96 synthetic steps. Each step changes twelve numbers using a stimulus, a running self-model and the enabled mechanisms. Use <strong>Run</strong> to continue or <strong>Setup</strong> to start a different experiment.</p>
+<h3>Read the displays</h3>
+<p>Each waterfall line shows all twelve signed coordinates after one step. Newer steps are closer. Gold lines mark a collapse, when the state moves toward one of six fixed targets. Switch to Heatmap for a top view. The front edge labels the coordinates. Each plot scales to the largest absolute value in the visible window of up to 128 steps. The heatmap uses mint for positive values and blue for negative values. The vector bars use the fixed range from −2 to +2.</p>
+<p>Coherence blends alignment, input energy, update magnitude and prior coherence. P_Conf measures how closely the incoming state agrees with its updated self-model. Neither score measures answer accuracy. A step counts as stable when ρ exceeds 0.7 and drift is below 0.12.</p>
+<h3>Try an experiment</h3>
+<p>Choose <strong>Compare memory</strong> to replay the same inputs from the beginning with memory recall switched the other way. The second run still uses the same summary setting. Click a gold event in the list to inspect it. Disabling summary writes from the start leaves nothing to recall.</p>
+<p>Dragging the timeline inspects earlier steps. Run and Step replay those steps before continuing. Inputs are applied only at the end of the recording. A pulse replaces the next input for one step.</p>
+<h3>Move between apps</h3>
+<p>Choose <strong>Inspect in BlackBox</strong> to pass the whole run directly to the local inspector. To keep a file, choose <strong>Export JSON</strong> to save the entire run. In <a href="https://donaldtuttle.github.io/BlackBox-app/" target="_blank" rel="noopener noreferrer">BlackBox ↗</a> use Load to replay, fork or audit it. For model recordings, open <a href="https://donaldtuttle.github.io/R12-app/meter/" target="_blank" rel="noopener noreferrer">AI Meter ↗</a>. The navigation links switch apps without passing recordings.</p>
+<p>Space runs or pauses. The arrow keys inspect steps. Home and End jump to the first and last steps. The engine uses zero-based step numbers.</p>
+<p>This is a numerical simulation. All session processing happens in your browser. <a href="https://donaldtuttle.github.io/qoft-calculus/simulator/" rel="noopener noreferrer" target="_blank">Original simulator ↗</a></p>
+</dialog>
+<dialog id="checks" aria-labelledby="checkTitle"><div class="title"><h2 id="checkTitle">Session checks</h2><button class="close" aria-label="Close results">×</button></div><p id="summary"></p><div id="reports"></div></dialog>
+<dialog id="confirmReset" aria-labelledby="resetTitle"><div class="title"><h2 id="resetTitle">Reset simulation?</h2><button class="close" aria-label="Cancel">×</button></div>
+<p>This clears the run history and pending pulse. The seed, current stimulus and settings stay the same.</p><div class="modalActions"><button class="close">Cancel</button><button class="mint" id="doReset">Reset to start</button></div></dialog>
+<noscript>Enable JavaScript to run the simulator.</noscript>
+<script>
+(()=>{
+"use strict";
+/**
+ * QOSMOS workbench v1 engine — INSTANTIATION, not canon law.
+ * Closed operator set only. ⊕ and ∇Φ formulas are labeled proxies.
+ * RNG: Mulberry32 from ctx.seed. Never Math.random in ticks.
+ *
+ * Public Typed Realization A (R¹²).
+ * The live Glyphogenic Calculus workbench is a separate Typed Realization B.
+ * They share SKILL.md contract but are not trajectory-equivalent under the same seed.
+ */
+
+                           
+
+                   
+             
+            
+              
+                    
+                     
+                   
+  
+
+                                                                            
+                                                                                           
+                                                                   
+                                                                               
+
+                             
+              
+               
+                  
+                              
+             
+  
+
+                            
+                
+               
+                
+              
+                    
+                   
+                     
+                  
+                
+                  
+                             
+                 
+                                  
+  
+
+                             
+               
+                 
+                  
+                   
+                     
+                  
+              
+  
+
+                                                                              
+                                                                               
+
+                                                                                      
+
+                         
+                    
+                  
+                     
+                 
+  
+
+                            
+            
+                     
+                     
+              
+                
+               
+                     
+                         
+                  
+                   
+                     
+                       
+  
+
+                   
+                
+               
+               
+                
+                       
+                 
+                                
+                   
+                  
+                     
+                   
+                   
+                     
+                                                             
+                        
+  
+
+const BASINS                                   = [
+  { label: "closure", latent: [1.2, 0.4, 0.1, 0, 0.2, 0, 0, 0.1, 0, 0, 0, 0] },
+  { label: "insight", latent: [0.3, 1.3, 0.2, 0.4, 0, 0.1, 0, 0, 0.2, 0, 0, 0] },
+  { label: "identity", latent: [0.8, 0.8, 1.0, 0.1, 0, 0, 0.2, 0, 0, 0.1, 0, 0] },
+  { label: "tension", latent: [-0.9, 0.6, 0.3, 1.1, 0.2, 0, 0, 0.3, 0, 0, 0.1, 0] },
+  { label: "recall", latent: [0.2, -0.4, 0.7, 0, 1.0, 0.3, 0.1, 0, 0, 0, 0.2, 0] },
+  { label: "threshold", latent: [0, 0.2, -0.3, 0.5, 0.1, 1.2, 0.4, 0.1, 0, 0, 0, 0.2] },
+];
+
+const DEFAULT_CONFIG               = {
+  D: 12,
+  reflexRate: 0.1,
+  gammaScale: 0.32,
+  tau: 0.78,
+  dwell: 2,
+  hold: 6,
+  hysteresis: 0.08,
+  summarizeEvery: 12,
+  meshCap: 48,
+  omegaAmp: 0.055,
+  stimulus: "periodic",
+  ablations: { collapse: true, memory: true, summarize: true, omega: true },
+};
+
+function mulberry32(seed        )               {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gaussian(rng              )         {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function clamp(x        , lo        , hi        )         {
+  return Math.max(lo, Math.min(hi, x));
+}
+function zeros(n        )      { return Array(n).fill(0); }
+function add(a     , b     )      { return a.map((v, i) => v + b[i]); }
+function sub(a     , b     )      { return a.map((v, i) => v - b[i]); }
+function scale(a     , s        )      { return a.map((v) => v * s); }
+function norm(a     )         { return Math.sqrt(a.reduce((s, v) => s + v * v, 0)); }
+
+function boundVec(a     )                               {
+  let clamped = false;
+  let v = a.map((x) => {
+    const y = clamp(x, -2, 2);
+    if (y !== x) clamped = true;
+    return y;
+  });
+  const n = norm(v);
+  if (n > 2) { v = scale(v, 2 / n); clamped = true; }
+  return { v, clamped };
+}
+
+function hashPsi(psi     )         {
+  const parts = psi.latent.map((x) => x.toFixed(6)).join(",");
+  const basin = psi.basinId ?? -1;
+  const raw = `${psi.id}|${psi.t}|${parts}|${psi.coherence.toFixed(6)}|${psi.fluxEnergy.toFixed(6)}|${basin}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function seedToInt(seed                 )         {
+  if (typeof seed === "number") return seed >>> 0;
+  let h = 0;
+  const s = seed.replace(/^0x/i, "");
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) >>> 0;
+  return h || 1;
+}
+
+function isInt(n        )          { return Number.isInteger(n); }
+
+function validateConfig(cfg              )       {
+  if (cfg.D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${cfg.D}). Basins are fixed at twelve dimensions.`);
+  if (!Number.isFinite(cfg.reflexRate) || cfg.reflexRate < 0 || cfg.reflexRate > 1) throw new Error(`reflexRate must be finite in [0,1], got ${cfg.reflexRate}`);
+  if (!Number.isFinite(cfg.tau) || cfg.tau < 0 || cfg.tau > 1) throw new Error(`tau must be finite in [0,1], got ${cfg.tau}`);
+  if (!Number.isFinite(cfg.dwell) || !isInt(cfg.dwell) || cfg.dwell < 1) throw new Error(`dwell must be integer >= 1, got ${cfg.dwell}`);
+  if (!Number.isFinite(cfg.hold) || !isInt(cfg.hold) || cfg.hold < 0) throw new Error(`hold must be integer >= 0, got ${cfg.hold}`);
+  if (!Number.isFinite(cfg.hysteresis) || cfg.hysteresis < 0) throw new Error(`hysteresis must be finite >= 0, got ${cfg.hysteresis}`);
+  if (!Number.isFinite(cfg.summarizeEvery) || !isInt(cfg.summarizeEvery) || cfg.summarizeEvery < 1) throw new Error(`summarizeEvery must be integer >= 1, got ${cfg.summarizeEvery}`);
+  if (!Number.isFinite(cfg.meshCap) || !isInt(cfg.meshCap) || cfg.meshCap < 1) throw new Error(`meshCap must be integer >= 1, got ${cfg.meshCap}`);
+  if (!Number.isFinite(cfg.omegaAmp) || cfg.omegaAmp < 0) throw new Error(`omegaAmp must be non-negative finite, got ${cfg.omegaAmp}`);
+  if (!Number.isFinite(cfg.gammaScale)) throw new Error(`gammaScale must be finite`);
+}
+
+function initCtx(runId        , seed                 , config                        = {})      {
+  const cfg               = { ...DEFAULT_CONFIG, ...config, ablations: { ...DEFAULT_CONFIG.ablations, ...(config.ablations ?? {}) } };
+  validateConfig(cfg);
+  return {
+    runId, seed: seedToInt(seed), step: 0, phase: 0, config: cfg,
+    selfModel: zeros(cfg.D), selfModelInitialized: false, priorRho: 0.42, priorGamma: zeros(cfg.D),
+    dwellCount: 0, holdLeft: 0, mesh: [], nextMeshId: 0, stateHistory: [], trace: [],
+  };
+}
+
+function initPsi(id        , seed        , D = 12)      {
+  if (D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${D})`);
+  const rng = mulberry32(seed ^ 0x9e3779b9);
+  const latent = Array.from({ length: D }, () => (rng() * 2 - 1) * 0.6);
+  return { id, t: 0, latent: boundVec(latent).v, coherence: 0.42, fluxEnergy: 0 };
+}
+
+/**
+ * Realization-local initial condition for the lagged reflexive cache.
+ * This does not invoke Πᴽ or consume a tick; it prevents an absent prior
+ * observation from being represented as a twelve-dimensional zero state.
+ */
+function warmStartSelfModel(psi     , ctx     )       {
+  if (psi.latent.length !== ctx.config.D || psi.latent.some((value) => !Number.isFinite(value))) {
+    throw new Error(`self-model warm start requires ${ctx.config.D} finite latent components`);
+  }
+  ctx.selfModel = psi.latent.slice();
+  ctx.selfModelInitialized = true;
+}
+
+function projectReflex(psi     , ctx     )            {
+  if (!ctx.selfModelInitialized) warmStartSelfModel(psi, ctx);
+  const b = ctx.config.reflexRate;
+  ctx.selfModel = add(scale(ctx.selfModel, 1 - b), scale(psi.latent, b));
+  const conf = Math.exp(-norm(sub(psi.latent, ctx.selfModel)));
+  return { latent: ctx.selfModel.slice(), selfModel: ctx.selfModel.slice(), confidence: conf };
+}
+
+function stimulusVec(stim          , t        , D        , rng              )      {
+  const v = zeros(D);
+  const w = (t % 64) / 64;
+  if (stim === "quiet") return v;
+  if (stim === "align") { for (let i = 0; i < D; i++) v[i] = 0.15 * Math.cos((t + i) * 0.11); }
+  else if (stim === "disrupt") { for (let i = 0; i < D; i++) v[i] = (rng() * 2 - 1) * 0.55; }
+  else if (stim === "pulse") { const p = t % 16 < 2 ? 0.7 : 0.05; for (let i = 0; i < D; i++) v[i] = p * Math.sin(i + t * 0.2); }
+  else if (stim === "periodic") { for (let i = 0; i < D; i++) v[i] = 0.22 * Math.sin(t * 0.17 + i * 0.5); }
+  else if (stim === "basin") { const b = BASINS[t % BASINS.length].latent; for (let i = 0; i < D; i++) v[i] = 0.35 * (b[i] ?? 0); }
+  return scale(v, 0.4 + 0.6 * w);
+}
+
+function omegaMu(psi     , ctx     )                {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761) ^ 0xa5a5a5a5) >>> 0);
+  const stuck = psi.coherence > 0.85 && norm(ctx.priorGamma) < 0.05;
+  const raisedBecauseStuck = stuck;
+  const amp = ctx.config.omegaAmp * (stuck ? 2.2 : 1);
+  const active = ctx.config.ablations.omega && amp > 0;
+  if (!active) return { amp: 0, kind: "inactive", active: false, raisedBecauseStuck, noise: zeros(ctx.config.D) };
+  const noise = Array.from({ length: ctx.config.D }, () => gaussian(rng) * amp);
+  return { amp, kind: "gaussian", active: true, raisedBecauseStuck, noise };
+}
+
+function sampleFlux(psi     , ctx     , recall               , omega                )             {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761)) >>> 0);
+  let data = stimulusVec(ctx.config.stimulus, ctx.step, ctx.config.D, rng);
+  const om = omega ?? omegaMu(psi, ctx);
+  if (om.active) data = add(data, om.noise);
+  if (recall && ctx.config.ablations.memory) data = add(data, scale(recall.latent, 0.25 * recall.similarity));
+  return { fieldId: ctx.config.stimulus, data, timestamp: ctx.step, energy: norm(data) };
+}
+
+function gradient(psi     , flux            , ctx     )        {
+  const dPhi = sub(flux.data, psi.latent);
+  const g = 0.2 + 0.8 * psi.coherence;
+  let vec = scale(dPhi, ctx.config.gammaScale * g);
+  const mag = norm(vec);
+  if (mag > 1.4) vec = scale(vec, 1.4 / mag);
+  return { vec, magnitude: norm(vec), basis: "dPhi_proxy" };
+}
+
+function fuse(reflex           , gamma       , psi     , ctx     )         {
+  const rho = psi.coherence;
+  const mix = clamp(0.35 + 0.5 * rho, 0.2, 0.9);
+  const gate = clamp(0.15 + 0.7 * (1 - 0.45 * rho), 0.1, 1);
+  const raw = add(reflex.latent, scale(gamma.vec, gate * (1 - mix)));
+  const { v, clamped } = boundVec(raw);
+  return { psi: { ...psi, t: psi.t + 1, latent: v }, mix, gate, clamped };
+}
+
+function alignment(a     , b     )         {
+  const na = norm(a), nb = norm(b);
+  if (na < 1e-9 || nb < 1e-9) return 0;
+  const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+  return clamp((dot / (na * nb) + 1) / 2, 0, 1);
+}
+
+function rhoOf(psi     , flux            , gamma       , prior        )         {
+  const align = alignment(psi.latent, flux.data);
+  const calm = 1 / (1 + flux.energy);
+  const focus = 1 / (1 + gamma.magnitude);
+  const raw = 0.5 * align + 0.25 * calm + 0.15 * focus + 0.1 * prior;
+  return clamp(0.65 * raw + 0.35 * prior, 0, 1);
+}
+
+function entropyOf(latent     )         {
+  const bins = Array(8).fill(1e-9);
+  for (const x of latent) {
+    const i = clamp(Math.floor(((x + 2) / 4) * 8), 0, 7);
+    bins[i] += Math.abs(x) + 0.05;
+  }
+  const z = bins.reduce((s, v) => s + v, 0);
+  let h = 0;
+  for (const b of bins) { const p = b / z; h -= p * Math.log2(p); }
+  return h / 3;
+}
+
+function collapsePredicate(rho        , ctx     )          {
+  if (!ctx.config.ablations.collapse) return false;
+  if (ctx.holdLeft > 0) return false;
+  const floor = ctx.config.tau - ctx.config.hysteresis;
+  if (rho >= ctx.config.tau) ctx.dwellCount += 1;
+  else if (rho < floor) ctx.dwellCount = 0;
+  return ctx.dwellCount >= ctx.config.dwell;
+}
+
+function nearestBasin(latent     )         {
+  let best = 0, bestD = Infinity;
+  BASINS.forEach((b, i) => {
+    const d = norm(sub(latent, b.latent));
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+
+function collapse(psi     , ctx     )                                     {
+  const pre = hashPsi(psi);
+  const id = nearestBasin(psi.latent);
+  const target = BASINS[id].latent;
+  const mixed = add(scale(psi.latent, 0.18), scale(target, 0.82));
+  const next      = { ...psi, latent: boundVec(mixed).v, basinId: id, coherence: Math.max(psi.coherence, 0.82) };
+  ctx.holdLeft = ctx.config.hold + 1;
+  ctx.dwellCount = 0;
+  return {
+    psi: next,
+    event: {
+      step: ctx.step, reason: `basin:${BASINS[id].label}`,
+      preHash: pre, postHash: hashPsi(next),
+      energyDrop: Math.max(0, norm(psi.latent) - norm(next.latent)),
+      basinId: id, rho: next.coherence,
+    },
+  };
+}
+
+function summarize(ctx     )                       {
+  if (!ctx.config.ablations.summarize) return;
+  if (ctx.step === 0 || ctx.step % ctx.config.summarizeEvery !== 0) return;
+  const window = ctx.stateHistory.slice(-ctx.config.summarizeEvery);
+  if (!window.length) return;
+  const D = ctx.config.D;
+  const pooled = zeros(D);
+  let rhoSum = 0;
+  for (const s of window) {
+    for (let i = 0; i < D; i++) pooled[i] += s.latent[i];
+    rhoSum += s.rho;
+  }
+  const n = window.length;
+  for (let i = 0; i < D; i++) pooled[i] /= n;
+  const node           = { id: ctx.nextMeshId++, latent: pooled, rho: rhoSum / n, step: ctx.step };
+  ctx.mesh.push(node);
+  if (ctx.mesh.length > ctx.config.meshCap) ctx.mesh.shift();
+  return node;
+}
+
+function recall(psi     , ctx     )                           {
+  if (!ctx.config.ablations.memory || !ctx.mesh.length) return;
+  let best                          ;
+  for (const n of ctx.mesh) {
+    const sim = alignment(psi.latent, n.latent);
+    if (sim >= 0.15 && (!best || sim > best.similarity)) best = { latent: n.latent, similarity: sim, nodeId: n.id };
+  }
+  return best;
+}
+
+function xiStep(psi     , ctx     )                                                                  {
+  ctx.step = psi.t;
+  if (ctx.holdLeft > 0) ctx.holdLeft -= 1;
+
+  const reflex = projectReflex(psi, ctx);
+  const rec = recall(psi, ctx);
+  const omega = omegaMu(psi, ctx); // single evaluation per tick
+  const flux = sampleFlux(psi, ctx, rec, omega);
+  const gamma = gradient(psi, flux, ctx);
+  const fused = fuse(reflex, gamma, psi, ctx);
+  let next = fused.psi;
+  next.fluxEnergy = flux.energy;
+  next.coherence = rhoOf(next, flux, gamma, ctx.priorRho);
+
+  const drift = norm(sub(gamma.vec, ctx.priorGamma));
+  const events                  = [];
+  let collapsed = false;
+
+  if (collapsePredicate(next.coherence, ctx)) {
+    const c = collapse(next, ctx);
+    next = c.psi;
+    events.push(c.event);
+    collapsed = true;
+  }
+
+  const ent = entropyOf(next.latent);
+  const tags = ["tick", `phase:${ctx.phase}`];
+  if (collapsed) tags.push("collapse");
+  if (omega.active) tags.push("omega");
+  if (omega.raisedBecauseStuck) tags.push("omega_raised");
+
+  const frame               = {
+    runId: ctx.runId, step: ctx.step, phase: ctx.phase,
+    rho: next.coherence, phiEnergy: flux.energy, gammaMag: gamma.magnitude,
+    reflexConf: reflex.confidence, entropy: ent, drift,
+    stable: next.coherence > 0.7 && drift < 0.12,
+    collapseTriggered: collapsed, tags,
+    scalars: {
+      mix: fused.mix, gate: fused.gate, dGamma: drift,
+      stateNorm: norm(next.latent), reflexNorm: norm(reflex.latent), deltaPsi: norm(sub(next.latent, psi.latent)),
+      omegaAmp: omega.amp, omegaActive: omega.active ? 1 : 0, omegaRaised: omega.raisedBecauseStuck ? 1 : 0,
+    },
+  };
+
+  ctx.trace.push(frame);
+  ctx.stateHistory.push({ latent: next.latent.slice(), rho: next.coherence, step: ctx.step });
+  if (ctx.stateHistory.length > Math.max(ctx.config.summarizeEvery * 2, 64)) ctx.stateHistory.shift();
+  summarize(ctx);
+
+  ctx.priorRho = next.coherence;
+  ctx.priorGamma = gamma.vec.slice();
+  ctx.phase = (ctx.phase + 1) % 8;
+  return { psi_next: next, frame, events };
+}
+
+function run(n        , seed                 , config                        = {}) {
+  const ctx = initCtx("run", seed, config);
+  let psi = initPsi("ψ", ctx.seed, ctx.config.D);
+  warmStartSelfModel(psi, ctx);
+  const frames                 = [];
+  const events                  = [];
+  const hashes           = [hashPsi(psi)];
+  for (let i = 0; i < n; i++) {
+    const out = xiStep(psi, ctx);
+    psi = out.psi_next;
+    frames.push(out.frame);
+    events.push(...out.events);
+    hashes.push(hashPsi(psi));
+  }
+  return { psi, ctx, frames, events, hashes };
+}
+
+
+
+/**
+ * DOM-free session adapter for Public Typed Realization A (R¹²).
+ *
+ * This file adds scheduling and serialization around the frozen engine. It does
+ * not define QOFT operators. Every actual state transition is delegated to
+ * xiStep, preserving the root SKILL.md v1.0 tick contract.
+ */
+
+
+
+const SESSION_SCHEMA_VERSION = "qoft-simulator-session/v1"         ;
+const SESSION_REALIZATION = "Public Typed Realization A (R¹²)"         ;
+const SESSION_CLAIM_BOUNDARY = "Operational R¹² software realization only; no physical, quantum, neural, consciousness, or universal-observer claim."         ;
+const SESSION_PROVENANCE = {
+  enginePath: "src/engine.ts",
+  engineGitBlob: "e492c1d51ff5f8bf4ee1b7a4ff5a1135440ce6d5",
+  rootSkillPath: "SKILL.md",
+  rootSkillGitBlob: "8281e74ed18f121246833012cccbc2f052d13e98",
+  stampedGenealogySha256: "6cf7ec4cbed5d3da747d80bfb4c60ea8e7466475b7b9cc003dabe7e06c9d6ea0",
+}         ;
+Object.freeze(SESSION_PROVENANCE);
+const PERSISTENT_STIMULI = Object.freeze(["quiet", "align", "disrupt", "periodic", "basin"]         );
+
+                                                                     
+                                   
+
+                                                                            
+                                 
+  
+
+                                           
+               
+                
+                
+         
+           
+          
+                
+                    
+             
+              
+   
+
+                              
+                 
+                 
+              
+                             
+                             
+                    
+                    
+  
+
+                                   
+              
+                    
+  
+
+                           
+                     
+                 
+           
+                  
+                      
+                          
+  
+
+                                   
+                
+                
+                     
+                          
+  
+
+                                  
+                   
+              
+               
+  
+
+                               
+                                               
+                                          
+                
+                
+                  
+               
+                   
+                   
+                        
+                                         
+                       
+           
+                  
+                                   
+                               
+                     
+                     
+                      
+                       
+                                     
+                   
+                                    
+  
+
+                                               
+                                               
+                                        
+                         
+                   
+                               
+                        
+                       
+  
+
+const DEFAULT_EVENT_HISTORY_LIMIT = 128;
+const MAX_TICKS_LIMIT = 16_384;
+const DEFAULT_MAX_TICKS = MAX_TICKS_LIMIT;
+const RECENT_FRAME_LIMIT = 256;
+const EXPORTED_STATE_HISTORY_LIMIT = 256;
+const ABLATION_KEYS = ["collapse", "memory", "summarize", "omega"]         ;
+const CONFIG_KEYS = [
+  "D",
+  "reflexRate",
+  "gammaScale",
+  "tau",
+  "dwell",
+  "hold",
+  "hysteresis",
+  "summarizeEvery",
+  "meshCap",
+  "omegaAmp",
+  "stimulus",
+  "ablations",
+]         ;
+const LIVE_CONFIG_KEYS = [
+  "reflexRate",
+  "gammaScale",
+  "tau",
+  "dwell",
+  "hold",
+  "hysteresis",
+  "summarizeEvery",
+  "meshCap",
+  "omegaAmp",
+]         ;
+
+function assertPersistentStimulus(value         )                                      {
+  if (!PERSISTENT_STIMULI.includes(value                      )) {
+    throw new Error(
+      `Persistent stimulus must be one of ${PERSISTENT_STIMULI.join(", ")}; use queuePulse() for a one-tick pulse.`,
+    );
+  }
+}
+
+function assertEventHistoryLimit(value        )       {
+  if (!Number.isFinite(value) || !Number.isInteger(value) || value < 1) {
+    throw new Error(`eventHistoryLimit must be an integer >= 1, got ${value}`);
+  }
+}
+
+function assertMaxTicks(value        )       {
+  if (!Number.isFinite(value) || !Number.isInteger(value) || value < 1 || value > MAX_TICKS_LIMIT) {
+    throw new Error(`maxTicks must be an integer in [1, ${MAX_TICKS_LIMIT}], got ${value}`);
+  }
+}
+
+function assertSeed(value      )       {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error(`Numeric seed must be finite, got ${value}`);
+    return;
+  }
+  if (value.length > 128) throw new Error("String seed must be at most 128 characters");
+}
+
+function assertIdentifier(name        , value        , maxLength        )       {
+  if (value.length < 1 || value.length > maxLength) {
+    throw new Error(`${name} must contain 1 to ${maxLength} characters`);
+  }
+}
+
+function cloneAblations(value           )            {
+  return { ...value };
+}
+
+function cloneConfig(value              )               {
+  return { ...value, ablations: cloneAblations(value.ablations) };
+}
+
+function clonePsi(value     )      {
+  return { ...value, latent: value.latent.slice() };
+}
+
+function cloneFrame(value              )               {
+  return { ...value, tags: value.tags.slice(), scalars: { ...value.scalars } };
+}
+
+function cloneEvent(value               )                {
+  return { ...value };
+}
+
+function cloneMeshNode(value          )           {
+  return { ...value, latent: value.latent.slice() };
+}
+
+function normalizeConfig(input                    = {})               {
+  const allowed = new Set        (CONFIG_KEYS);
+  for (const key of Object.keys(input)) {
+    if (!allowed.has(key)) throw new Error(`Unknown engine config key: ${key}`);
+  }
+  const persistentStimulus = input.stimulus ?? DEFAULT_CONFIG.stimulus;
+  assertPersistentStimulus(persistentStimulus);
+  validateAblationPatch(input.ablations ?? {});
+  return {
+    ...DEFAULT_CONFIG,
+    ...input,
+    stimulus: persistentStimulus,
+    ablations: { ...DEFAULT_CONFIG.ablations, ...(input.ablations ?? {}) },
+  };
+}
+
+function validateFullConfig(seed      , config              )               {
+  // initCtx is the engine-owned validation boundary. The temporary context is
+  // discarded; only its normalized, validated configuration is retained.
+  return cloneConfig(initCtx("session-config-validation", seed, cloneConfig(config)).config);
+}
+
+function validateAblationPatch(patch                    )       {
+  const allowed = new Set        (ABLATION_KEYS);
+  for (const [key, value] of Object.entries(patch)) {
+    if (!allowed.has(key)) throw new Error(`Unknown ablation: ${key}`);
+    if (typeof value !== "boolean") throw new Error(`Ablation ${key} must be boolean`);
+  }
+}
+
+function validateLiveConfigPatch(patch                 )       {
+  const allowed = new Set        (LIVE_CONFIG_KEYS);
+  for (const key of Object.keys(patch)) {
+    if (!allowed.has(key)) throw new Error(`Config ${key} is not live-editable`);
+  }
+}
+
+class QosmosSession {
+                   runId        ;
+                   psiId        ;
+                   eventHistoryLimit        ;
+                   maxTicks        ;
+          seedInput      ;
+          ctx     ;
+          psi     ;
+          playingState         ;
+          pulseQueued = false;
+          persistentFlux                    ;
+          retainedEvents                  = [];
+          totalEvents = 0;
+          hashes           = [];
+          stimulusSchedule             = [];
+          eventCounts           = [];
+          pulseSteps           = [];
+
+  constructor(options                 = {}) {
+    this.runId = options.runId ?? "qosmos-simulator";
+    this.psiId = options.psiId ?? "ψ";
+    this.seedInput = options.seed ?? "0x51e1d";
+    this.eventHistoryLimit = options.eventHistoryLimit ?? DEFAULT_EVENT_HISTORY_LIMIT;
+    this.maxTicks = options.maxTicks ?? DEFAULT_MAX_TICKS;
+    this.playingState = options.playing ?? false;
+
+    assertEventHistoryLimit(this.eventHistoryLimit);
+    assertMaxTicks(this.maxTicks);
+    assertSeed(this.seedInput);
+    assertIdentifier("runId", this.runId, 128);
+    assertIdentifier("psiId", this.psiId, 64);
+    const config = normalizeConfig(options.config);
+    this.persistentFlux = config.stimulus                      ;
+    this.ctx = initCtx(this.runId, this.seedInput, config);
+    this.psi = initPsi(this.psiId, this.ctx.seed, this.ctx.config.D);
+    warmStartSelfModel(this.psi, this.ctx);
+    this.hashes = [hashPsi(this.psi)];
+  }
+
+  play()                  {
+    this.playingState = this.ctx.trace.length < this.maxTicks;
+    return this.snapshot();
+  }
+
+  pause()                  {
+    this.playingState = false;
+    return this.snapshot();
+  }
+
+  togglePlaying()                  {
+    this.playingState = !this.playingState && this.ctx.trace.length < this.maxTicks;
+    return this.snapshot();
+  }
+
+  /** Advance one tick only while the session is playing. */
+  tick()                     {
+    if (!this.playingState) return null;
+    if (this.ctx.trace.length >= this.maxTicks) {
+      this.playingState = false;
+      return null;
+    }
+    return this.step();
+  }
+
+  /** Advance exactly one engine tick, even when paused. */
+  step()              {
+    if (this.ctx.trace.length >= this.maxTicks) {
+      this.playingState = false;
+      throw new Error(`Session reached its ${this.maxTicks}-tick safety limit; export or reset before continuing.`);
+    }
+    const pulse = this.pulseQueued;
+    const stimulus           = pulse ? "pulse" : this.persistentFlux;
+
+    this.ctx.config.stimulus = stimulus;
+    let output                           ;
+    try {
+      output = xiStep(this.psi, this.ctx);
+    } finally {
+      // Pulse is a session-level one-shot schedule, never a persistent engine
+      // configuration. Restoration also occurs if xiStep unexpectedly throws.
+      this.ctx.config.stimulus = this.persistentFlux;
+    }
+
+    this.psi = output.psi_next;
+    if (pulse) {
+      this.pulseQueued = false;
+      this.pulseSteps.push(output.frame.step);
+    }
+
+    const psiHash = hashPsi(this.psi);
+    this.hashes.push(psiHash);
+    this.stimulusSchedule.push(stimulus);
+    this.eventCounts.push(output.events.length);
+    this.totalEvents += output.events.length;
+    this.retainedEvents.push(...output.events.map(cloneEvent));
+    if (this.retainedEvents.length > this.eventHistoryLimit) {
+      this.retainedEvents.splice(0, this.retainedEvents.length - this.eventHistoryLimit);
+    }
+    if (this.ctx.trace.length >= this.maxTicks) this.playingState = false;
+
+    return {
+      stimulus,
+      pulse,
+      psi: clonePsi(this.psi),
+      psiHash,
+      frame: cloneFrame(output.frame),
+      events: output.events.map(cloneEvent),
+    };
+  }
+
+  stepMany(count        )                {
+    if (!Number.isFinite(count) || !Number.isInteger(count) || count < 0) {
+      throw new Error(`step count must be an integer >= 0, got ${count}`);
+    }
+    const remaining = this.maxTicks - this.ctx.trace.length;
+    if (count > remaining) {
+      throw new Error(`step count ${count} exceeds the ${remaining} ticks remaining in this session`);
+    }
+    return Array.from({ length: count }, () => this.step());
+  }
+
+  /** Coalesce clicks until the next actual tick, then apply pulse for one tick. */
+  queuePulse()                  {
+    if (this.ctx.trace.length >= this.maxTicks) {
+      throw new Error(`Session reached its ${this.maxTicks}-tick safety limit; reset before queuing another pulse.`);
+    }
+    this.pulseQueued = true;
+    return this.snapshot();
+  }
+
+  setFluxMode(mode                    )                  {
+    assertPersistentStimulus(mode);
+    this.persistentFlux = mode;
+    this.ctx.config.stimulus = mode;
+    return this.snapshot();
+  }
+
+  updateConfig(patch                 )                  {
+    validateLiveConfigPatch(patch);
+    const candidate               = {
+      ...this.ctx.config,
+      ...patch,
+      stimulus: this.persistentFlux,
+      ablations: cloneAblations(this.ctx.config.ablations),
+    };
+    const validated = validateFullConfig(this.seedInput, candidate);
+    const mustRestart = this.ctx.trace.length > 0;
+    this.ctx.config = validated;
+
+    // The export format records one fixed configuration per run. If any tick
+    // has committed, changing that configuration starts a fresh replayable run.
+    return mustRestart ? this.reset() : this.snapshot();
+  }
+
+  setAblations(patch                    )                  {
+    validateAblationPatch(patch);
+    const candidate               = {
+      ...this.ctx.config,
+      stimulus: this.persistentFlux,
+      ablations: { ...this.ctx.config.ablations, ...patch },
+    };
+    const mustRestart = this.ctx.trace.length > 0;
+    this.ctx.config = validateFullConfig(this.seedInput, candidate);
+    return mustRestart ? this.reset() : this.snapshot();
+  }
+
+  /**
+   * Restart from the seed while preserving the current config and flux
+   * mode. Pending pulse and all run-local history are cleared.
+   */
+  reset(options                      = {})                  {
+    const config = cloneConfig(this.ctx.config);
+    const nextSeed = options.seed ?? this.seedInput;
+    assertSeed(nextSeed);
+    this.seedInput = nextSeed;
+    this.playingState = options.playing ?? this.playingState;
+    config.stimulus = this.persistentFlux;
+
+    this.ctx = initCtx(this.runId, this.seedInput, config);
+    this.psi = initPsi(this.psiId, this.ctx.seed, this.ctx.config.D);
+    warmStartSelfModel(this.psi, this.ctx);
+    this.pulseQueued = false;
+    this.retainedEvents = [];
+    this.totalEvents = 0;
+    this.hashes = [hashPsi(this.psi)];
+    this.stimulusSchedule = [];
+    this.eventCounts = [];
+    this.pulseSteps = [];
+    return this.snapshot();
+  }
+
+  snapshot()                  {
+    const latest = this.ctx.trace.at(-1);
+    return {
+      schemaVersion: SESSION_SCHEMA_VERSION,
+      realization: SESSION_REALIZATION,
+      runId: this.runId,
+      psiId: this.psiId,
+      seedInput: this.seedInput,
+      seed: this.ctx.seed,
+      playing: this.playingState,
+      maxTicks: this.maxTicks,
+      pulsePending: this.pulseQueued,
+      persistentStimulus: this.persistentFlux,
+      config: cloneConfig(this.ctx.config),
+      psi: clonePsi(this.psi),
+      psiHash: hashPsi(this.psi),
+      latestFrame: latest ? cloneFrame(latest) : null,
+      recentFrames: this.ctx.trace.slice(-RECENT_FRAME_LIMIT).map(cloneFrame),
+      frameCount: this.ctx.trace.length,
+      pulseCount: this.pulseSteps.length,
+      selfModel: this.ctx.selfModel.slice(),
+      priorGamma: this.ctx.priorGamma.slice(),
+      stateHistory: this.ctx.stateHistory.slice(-EXPORTED_STATE_HISTORY_LIMIT).map((sample) => ({
+        latent: sample.latent.slice(),
+        rho: sample.rho,
+        step: sample.step,
+      })),
+      mesh: this.ctx.mesh.map(cloneMeshNode),
+      eventHistory: {
+        limit: this.eventHistoryLimit,
+        total: this.totalEvents,
+        truncated: this.totalEvents > this.retainedEvents.length,
+        events: this.retainedEvents.map(cloneEvent),
+      },
+    };
+  }
+
+  exportData()                {
+    return {
+      ...this.snapshot(),
+      claimBoundary: SESSION_CLAIM_BOUNDARY,
+      provenance: { ...SESSION_PROVENANCE },
+      frames: this.ctx.trace.map(cloneFrame),
+      hashes: this.hashes.slice(),
+      stimulusSchedule: this.stimulusSchedule.slice(),
+      eventCounts: this.eventCounts.slice(),
+      pulseSteps: this.pulseSteps.slice(),
+    };
+  }
+}
+
+function createSession(options                 = {})                {
+  return new QosmosSession(options);
+}
+
+/**
+ * Browser-safe structural and deterministic replay checks for exported sessions.
+ *
+ * These checks validate the Public Typed Realization A trace contract. They do
+ * not establish a physical claim or promote the DEVELOP Kernel v1.1 profile.
+ */
+
+
+
+
+                               
+             
+               
+                                         
+                
+                  
+                 
+  
+
+                                
+                
+                     
+                            
+                              
+  
+
+const STIMULI = new Set        ([...PERSISTENT_STIMULI, "pulse"]);
+const REQUIRED_SCALARS = ["mix", "gate", "dGamma", "omegaAmp", "omegaActive", "omegaRaised"];
+const ENGINE_CONFIG_KEYS = [
+  "D",
+  "reflexRate",
+  "gammaScale",
+  "tau",
+  "dwell",
+  "hold",
+  "hysteresis",
+  "summarizeEvery",
+  "meshCap",
+  "omegaAmp",
+  "stimulus",
+  "ablations",
+].sort();
+const ABLATION_CONFIG_KEYS = ["collapse", "memory", "omega", "summarize"];
+const CHECK_NAMES                         = {
+  identity: "Realization identity",
+  seed: "Deterministic seed",
+  config: "Engine configuration",
+  "state-vectors": "R¹² state vectors",
+  "trace-cardinality": "One frame per tick",
+  "trace-order": "Ψmeta trace order",
+  telemetry: "Operator telemetry",
+  "pulse-schedule": "One-shot pulse schedule",
+  "collapse-alignment": "Collapse alignment",
+  "event-history": "Event history integrity",
+  "hash-chain": "Diagnostic state hashes",
+  "latest-frame": "Latest engine state",
+  mesh: "Σ◯ mesh integrity",
+  "replay-consistency": "Full deterministic replay",
+};
+
+function sameNumbers(a          , b          )          {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function vectorNorm(vector          )         {
+  return Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0));
+}
+
+function isFiniteVector(vector          , dimension = 12)          {
+  return vector.length === dimension && vector.every(Number.isFinite);
+}
+
+function isBoundedLatent(vector          )          {
+  return isFiniteVector(vector)
+    && vector.every((value) => value >= -2 && value <= 2)
+    && vectorNorm(vector) <= 2 + 1e-12;
+}
+
+function frameIsFinite(frame              )          {
+  return [
+    frame.step,
+    frame.phase,
+    frame.rho,
+    frame.phiEnergy,
+    frame.gammaMag,
+    frame.reflexConf,
+    frame.entropy,
+    frame.drift,
+  ].every(Number.isFinite);
+}
+
+function eventIsIntegral(event               )          {
+  return Number.isInteger(event.step)
+    && event.step >= 0
+    && Number.isInteger(event.basinId)
+    && event.basinId >= 0
+    && event.basinId < 6
+    && Number.isFinite(event.energyDrop)
+    && event.energyDrop >= 0
+    && Number.isFinite(event.rho)
+    && event.rho >= 0
+    && event.rho <= 1
+    && event.preHash.length > 0
+    && event.postHash.length > 0
+    && event.preHash !== event.postHash
+    && event.reason.startsWith("basin:");
+}
+
+function evaluateSessionCompliance(data               )                   {
+  const checks                    = [];
+  const add = (id        , passed         , detail        )       => {
+    checks.push({
+      id,
+      name: CHECK_NAMES[id] ?? id,
+      status: passed ? "pass" : "fail",
+      pass: passed,
+      passed,
+      detail,
+    });
+  };
+
+  add(
+    "identity",
+    data.schemaVersion === SESSION_SCHEMA_VERSION
+      && data.realization === SESSION_REALIZATION
+      && data.claimBoundary === SESSION_CLAIM_BOUNDARY
+      && typeof data.runId === "string"
+      && data.runId.length >= 1
+      && data.runId.length <= 128
+      && typeof data.psiId === "string"
+      && data.psiId.length >= 1
+      && data.psiId.length <= 64
+      && sameJson(data.provenance, SESSION_PROVENANCE),
+    "Export identifies the session schema, Public Typed Realization A, source pins, and claim boundary.",
+  );
+
+  add(
+    "seed",
+    Number.isInteger(data.seed)
+      && data.seed >= 0
+      && data.seed <= 0xffffffff
+      && ((typeof data.seedInput === "number" && Number.isFinite(data.seedInput))
+        || (typeof data.seedInput === "string" && data.seedInput.length <= 128)),
+    "The source seed is JSON-safe and the normalized deterministic seed is a uint32 value.",
+  );
+
+  let configValid = true;
+  try {
+    initCtx("compliance", data.seedInput, data.config);
+  } catch {
+    configValid = false;
+  }
+  const ablationsValid = sameJson(Object.keys(data.config.ablations).sort(), ABLATION_CONFIG_KEYS)
+    && Object.values(data.config.ablations).every((value) => typeof value === "boolean");
+  const configKeysValid = sameJson(Object.keys(data.config).sort(), ENGINE_CONFIG_KEYS);
+  add(
+    "config",
+    configValid
+      && configKeysValid
+      && data.config.D === 12
+      && ablationsValid
+      && Number.isInteger(data.maxTicks)
+      && data.maxTicks >= 1
+      && data.maxTicks <= 16_384
+      && PERSISTENT_STIMULI.includes(data.persistentStimulus)
+      && data.config.stimulus === data.persistentStimulus,
+    "Engine config is valid, R¹²-locked, bounded by maxTicks, and restored to a persistent non-pulse stimulus.",
+  );
+
+  const vectors = [
+    data.psi.latent,
+    data.selfModel,
+    data.priorGamma,
+    ...data.stateHistory.map((sample) => sample.latent),
+    ...data.mesh.map((node) => node.latent),
+  ];
+  const stateHistoryOrdered = data.stateHistory.every((sample, index) => {
+    const previous = data.stateHistory[index - 1];
+    return Number.isInteger(sample.step)
+      && sample.step >= 0
+      && Number.isFinite(sample.rho)
+      && sample.rho >= 0
+      && sample.rho <= 1
+      && (previous === undefined || sample.step === previous.step + 1);
+  });
+  add(
+    "state-vectors",
+    vectors.every((vector) => isFiniteVector(vector))
+      && isBoundedLatent(data.psi.latent)
+      && data.stateHistory.every((sample) => isBoundedLatent(sample.latent))
+      && stateHistoryOrdered
+      && data.stateHistory.length <= 256,
+    "Current Ψ, self-model, Γ, state trail, and mesh vectors are finite R¹² values; Ψ samples are bounded.",
+  );
+
+  const frameCount = data.frames.length;
+  add(
+    "trace-cardinality",
+    data.frameCount === frameCount
+      && frameCount <= data.maxTicks
+      && data.psi.t === frameCount
+      && data.hashes.length === frameCount + 1
+      && data.stimulusSchedule.length === frameCount
+      && data.eventCounts.length === frameCount
+      && sameJson(data.recentFrames, data.frames.slice(-256)),
+    "There is exactly one Ψmeta frame, stimulus record, and event count per engine tick.",
+  );
+
+  const framesOrdered = data.frames.every((frame, index) => {
+    const phaseTag = `phase:${frame.phase}`;
+    return frame.step === index
+      && frame.phase === index % 8
+      && frame.runId === data.runId
+      && frame.tags.includes("tick")
+      && frame.tags.includes(phaseTag)
+      && frame.tags.filter((tag) => tag.startsWith("phase:")).length === 1
+      && frameIsFinite(frame)
+      && frame.rho >= 0
+      && frame.rho <= 1
+      && typeof frame.stable === "boolean"
+      && typeof frame.collapseTriggered === "boolean";
+  });
+  add(
+    "trace-order",
+    framesOrdered,
+    "Ψmeta frames have ordered steps, modulo-eight phases, required tags, and finite diagnostics.",
+  );
+
+  const telemetryComplete = data.frames.every((frame) => REQUIRED_SCALARS.every(
+    (name) => Object.hasOwn(frame.scalars, name) && Number.isFinite(frame.scalars[name]),
+  ));
+  add(
+    "telemetry",
+    telemetryComplete,
+    "Every frame logs fusion, Γ drift, and Ωµ telemetry required by this realization.",
+  );
+
+  const schedulesValid = data.stimulusSchedule.every((stimulus) => STIMULI.has(stimulus));
+  const scheduledPulseSteps = data.stimulusSchedule
+    .map((stimulus, index) => stimulus === "pulse" ? index : -1)
+    .filter((index) => index >= 0);
+  add(
+    "pulse-schedule",
+    schedulesValid
+      && sameNumbers(data.pulseSteps, scheduledPulseSteps)
+      && data.pulseCount === data.pulseSteps.length
+      && new Set(data.pulseSteps).size === data.pulseSteps.length,
+    "Each queued one-shot pulse occupies exactly one recorded tick and persistent mode is tracked separately.",
+  );
+
+  const eventCountsValid = data.eventCounts.every((count) => Number.isInteger(count) && count >= 0 && count <= 1);
+  const eventsAligned = data.frames.every((frame, index) => {
+    const collapsed = (data.eventCounts[index] ?? 0) === 1;
+    return frame.collapseTriggered === collapsed && frame.tags.includes("collapse") === collapsed;
+  });
+  const collapseSteps = data.eventCounts
+    .map((count, index) => count === 1 ? index : -1)
+    .filter((index) => index >= 0);
+  add(
+    "collapse-alignment",
+    eventCountsValid
+      && eventsAligned
+      && data.eventHistory.total === data.eventCounts.reduce((sum, count) => sum + count, 0),
+    "CollapseEvent counts, collapseTriggered, and collapse tags align one-to-one by tick.",
+  );
+
+  const history = data.eventHistory;
+  const expectedHistorySteps = collapseSteps.slice(-history.limit);
+  const actualHistorySteps = history.events.map((event) => event.step);
+  const historyValid = Number.isInteger(history.limit)
+    && history.limit >= 1
+    && history.events.length === Math.min(history.limit, history.total)
+    && history.truncated === (history.total > history.events.length)
+    && sameNumbers(actualHistorySteps, expectedHistorySteps)
+    && history.events.every((event) => eventIsIntegral(event)
+      && event.postHash === data.hashes[event.step + 1]);
+  add(
+    "event-history",
+    historyValid,
+    "Retained collapse history is ordered, capped, and linked to the diagnostic post-state hash for each event tick.",
+  );
+
+  const hashesValid = data.hashes.every((value) => /^[0-9a-f]{8}$/.test(value))
+    && data.hashes.at(-1) === data.psiHash
+    && hashPsi(data.psi) === data.psiHash;
+  add(
+    "hash-chain",
+    hashesValid,
+    "The non-cryptographic diagnostic hash sequence terminates at the hash of the exported current Ψ state.",
+  );
+
+  const latest = data.frames.at(-1);
+  const latestMatches = latest === undefined
+    ? data.latestFrame === null
+    : data.latestFrame !== null
+      && JSON.stringify(latest) === JSON.stringify(data.latestFrame);
+  add(
+    "latest-frame",
+    latestMatches
+      && (latest === undefined
+        ? vectorNorm(data.priorGamma) === 0
+        : Math.abs(vectorNorm(data.priorGamma) - latest.gammaMag) <= 1e-12)
+      && (data.stateHistory.length === 0
+        ? frameCount === 0
+        : data.stateHistory.at(-1)?.step === frameCount - 1),
+    "The snapshot latestFrame, actual Γ vector, and state trail terminate at the final engine tick.",
+  );
+
+  const meshIds = data.mesh.map((node) => node.id);
+  add(
+    "mesh",
+    data.mesh.length <= data.config.meshCap
+      && meshIds.every((id) => Number.isInteger(id) && id >= 0)
+      && new Set(meshIds).size === meshIds.length
+      && data.mesh.every((node) => Number.isFinite(node.rho) && node.rho >= 0 && node.rho <= 1),
+    "Σ◯ mesh capacity, IDs, and coherence values are internally consistent.",
+  );
+
+  let replayMatches = false;
+  try {
+    replayMatches = sameJson(replaySessionExport(data), data);
+  } catch {
+    replayMatches = false;
+  }
+  add(
+    "replay-consistency",
+    replayMatches,
+    "Seed, fixed configuration, per-tick stimulus schedule, frames, events, memory, and every diagnostic hash reproduce exactly.",
+  );
+
+  const failures = checks.filter((check) => check.status === "fail");
+  const compliant = failures.length === 0;
+  return { pass: compliant, compliant, checks, failures };
+}
+
+function assertSessionCompliance(data               )                   {
+  const report = evaluateSessionCompliance(data);
+  if (!report.compliant) {
+    const ids = report.failures.map((failure) => failure.id).join(", ");
+    throw new Error(`Session export failed compliance checks: ${ids}`);
+  }
+  return report;
+}
+
+function sameJson(a         , b         )          {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function replaySessionExport(data               )                {
+  const replay = createSession({
+    runId: data.runId,
+    psiId: data.psiId,
+    seed: data.seedInput,
+    config: data.config,
+    eventHistoryLimit: data.eventHistory.limit,
+    maxTicks: data.maxTicks,
+  });
+
+  for (const stimulus of data.stimulusSchedule) {
+    if (stimulus === "pulse") replay.queuePulse();
+    else replay.setFluxMode(stimulus);
+    replay.step();
+  }
+
+  replay.setFluxMode(data.persistentStimulus);
+  if (data.pulsePending) replay.queuePulse();
+  if (data.playing) replay.play();
+  else replay.pause();
+  return replay.exportData();
+}
+
+/**
+ * Rerun deterministic implementation checks in either Node or the browser.
+ * This is a software-conformance check for Realization A, not a scientific
+ * validation of QOFT.
+ */
+function runImplementationVerification(current               )                   {
+  const checks                    = [];
+  const add = (id        , name        , outcome                        , detail        )       => {
+    const status = outcome === "not-tested" ? outcome : outcome ? "pass" : "fail";
+    const passed = status === "pass";
+    checks.push({ id, name, status, pass: passed, passed, detail });
+  };
+
+  const structural = evaluateSessionCompliance(current);
+  add(
+    "current-export",
+    "Current export replay",
+    structural.compliant,
+    structural.compliant
+      ? `${structural.checks.length} structural and replay checks passed for the current session.`
+      : `Failed: ${structural.failures.map((failure) => failure.id).join(", ")}.`,
+  );
+
+  const deterministicOptions = {
+    seed: "0x51e1d",
+    config: { stimulus: "disrupt"         , tau: 0.72, summarizeEvery: 4, omegaAmp: 0.08 },
+  };
+  const deterministicA = createSession(deterministicOptions);
+  const deterministicB = createSession(deterministicOptions);
+  deterministicA.stepMany(128);
+  deterministicB.stepMany(128);
+  const da = deterministicA.exportData();
+  const db = deterministicB.exportData();
+  const deterministic = sameJson(da.hashes, db.hashes)
+    && sameJson(da.frames, db.frames)
+    && sameJson(da.eventCounts, db.eventCounts);
+  add(
+    "determinism",
+    "Same-seed determinism",
+    deterministic,
+    deterministic
+      ? `128 ticks matched hash-for-hash; final ${da.psiHash}.`
+      : "Equal seed, config, and schedule produced unequal traces.",
+  );
+
+  const differentSeed = createSession({ ...deterministicOptions, seed: "0xdead" });
+  differentSeed.stepMany(128);
+  const diverges = differentSeed.exportData().hashes.some((hash, index) => hash !== da.hashes[index]);
+  add(
+    "seed-divergence",
+    "Different-seed divergence",
+    diverges,
+    diverges ? "A changed seed altered the trajectory." : "The changed seed did not alter any tested hash.",
+  );
+
+  const pulseExercise = () => {
+    const session = createSession({ seed: "pulse-check", config: { stimulus: "align" } });
+    session.stepMany(2);
+    session.queuePulse();
+    session.step();
+    session.step();
+    session.queuePulse();
+    session.stepMany(3);
+    return session.exportData();
+  };
+  const pa = pulseExercise();
+  const pb = pulseExercise();
+  const pulsePass = sameJson(pa.hashes, pb.hashes)
+    && sameJson(pa.stimulusSchedule, ["align", "align", "pulse", "align", "pulse", "align", "align"])
+    && sameJson(pa.pulseSteps, [2, 4]);
+  add(
+    "pulse-replay",
+    "One-shot Φ replay",
+    pulsePass,
+    pulsePass ? "Two queued pulses occupied exactly ticks 2 and 4 and replayed identically." : "Pulse timing or replay diverged.",
+  );
+
+  const collapse = createSession({
+    seed: "collapse-check",
+    config: { stimulus: "basin", tau: 0, dwell: 1, hold: 0, hysteresis: 0, omegaAmp: 0 },
+  });
+  collapse.stepMany(16);
+  const ce = collapse.exportData();
+  const collapsePass = ce.eventHistory.total === 16
+    && ce.frames.every((frame) => frame.collapseTriggered && frame.tags.includes("collapse"))
+    && ce.eventHistory.events.every((event) => event.preHash !== event.postHash);
+  add(
+    "collapse-integrity",
+    "Λψ event integrity",
+    collapsePass,
+    collapsePass ? "Forced reachability produced one valid pre/post-hash event per tick." : "Forced collapse did not align with frames and events.",
+  );
+
+  const ablated = createSession({
+    seed: "ablation-check",
+    config: {
+      stimulus: "basin",
+      tau: 0,
+      dwell: 1,
+      hold: 0,
+      summarizeEvery: 2,
+      omegaAmp: 0.2,
+      ablations: { collapse: false, memory: false, summarize: false, omega: false },
+    },
+  });
+  ablated.stepMany(20);
+  const ae = ablated.exportData();
+  const ablationPass = ae.eventHistory.total === 0
+    && ae.mesh.length === 0
+    && ae.frames.every((frame) => frame.scalars.omegaActive === 0 && !frame.tags.includes("omega"));
+  add(
+    "ablations",
+    "Ablation silence checks",
+    ablationPass,
+    ablationPass ? "Λψ, Σ◯, and Ωµ stayed silent while ablated; Θλ had no mesh to recall." : "At least one disabled path remained active.",
+  );
+
+  const memoryBase = {
+    seed: "memory-check",
+    config: {
+      stimulus: "basin"         ,
+      summarizeEvery: 2,
+      omegaAmp: 0,
+      ablations: { collapse: false, summarize: true, omega: false },
+    },
+  };
+  const memoryOn = createSession({
+    ...memoryBase,
+    config: { ...memoryBase.config, ablations: { ...memoryBase.config.ablations, memory: true } },
+  });
+  const memoryOff = createSession({
+    ...memoryBase,
+    config: { ...memoryBase.config, ablations: { ...memoryBase.config.ablations, memory: false } },
+  });
+  memoryOn.stepMany(24);
+  memoryOff.stepMany(24);
+  const memoryA = memoryOn.exportData();
+  const memoryB = memoryOff.exportData();
+  const memoryActive = memoryA.mesh.length > 0
+    && memoryB.mesh.length > 0
+    && memoryA.hashes.some((hash, index) => hash !== memoryB.hashes[index]);
+  add(
+    "memory-ablation",
+    "Θλ activation contrast",
+    memoryActive ? true : "not-tested",
+    memoryActive ? "Seed-matched runs diverged after mesh recall became available." : "Recall did not activate; classify this condition MECHANISM_NOT_TESTED.",
+  );
+
+  let invalidRejected = false;
+  try {
+    createSession({ config: { D: 13 } });
+  } catch {
+    invalidRejected = true;
+  }
+  add(
+    "invalid-config",
+    "R¹² configuration guard",
+    invalidRejected,
+    invalidRejected ? "D = 13 was rejected before execution." : "The engine accepted a non-R¹² configuration.",
+  );
+
+  const failures = checks.filter((check) => check.status === "fail");
+  const compliant = failures.length === 0;
+  return { pass: compliant, compliant, checks, failures };
+}
+
+;(()=>{
+// Restore native v1 recordings from their inputs. No imported state, memory or
+// telemetry is installed in the engine. Only a fully matched replay is returned.
+function restoreSession(data) {
+  const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const fail = message => { throw new Error(message); };
+  const sameKeys = (value, model) => object(value)
+    && Object.keys(value).length === Object.keys(model).length
+    && Object.keys(model).every(key => Object.hasOwn(value, key));
+
+  // Walk the bounded reference shape, never an arbitrary input subtree. Order
+  // matters for arrays. Sorting an object's keys must not change its meaning.
+  function match(got, expected, path) {
+    if (typeof expected === 'number' && !Number.isFinite(expected)) {
+      fail('The replay produced a non-finite number at ' + path + '.');
+    }
+    if (got === expected) return;
+    if (Array.isArray(expected)) {
+      if (Array.isArray(got) && got.length === expected.length) {
+        expected.forEach((v, i) => match(got[i], v, path + '[' + i + ']'));
+        return;
+      }
+    } else if (object(expected) && sameKeys(got, expected)) {
+      for (const key of Object.keys(expected)) match(got[key], expected[key], path + '.' + key);
+      return;
+    }
+    fail('R¹² replay mismatch at ' + path + '. Check the original file and browser version.');
+  }
+
+  if (!object(data) || data.schemaVersion !== SESSION_SCHEMA_VERSION) {
+    fail('Choose an R¹² simulator session (qoft-simulator-session/v1). Open meter recordings and audits in BlackBox.');
+  }
+  match(data.realization, SESSION_REALIZATION, 'realization');
+  match(data.claimBoundary, SESSION_CLAIM_BOUNDARY, 'claimBoundary');
+  match(data.provenance, SESSION_PROVENANCE, 'provenance');
+
+  const { runId, psiId, seedInput, config, eventHistory, maxTicks, frameCount, stimulusSchedule } = data;
+  if (typeof runId !== 'string' || typeof psiId !== 'string'
+      || !(typeof seedInput === 'string' || Number.isFinite(seedInput))) {
+    fail('Invalid R¹² session identifiers or seed.');
+  }
+  if (!Number.isInteger(maxTicks) || maxTicks < 1 || maxTicks > 16384
+      || !Number.isInteger(frameCount) || frameCount < 0 || frameCount > maxTicks
+      || !object(eventHistory) || !Number.isSafeInteger(eventHistory.limit) || eventHistory.limit < 1
+      || typeof data.playing !== 'boolean' || typeof data.pulsePending !== 'boolean'
+      || (frameCount === maxTicks && (data.playing || data.pulsePending))) {
+    fail('Invalid R¹² tick limit, event limit or playback flags.');
+  }
+  for (const field of ['frames', 'stimulusSchedule', 'eventCounts', 'hashes']) {
+    if (!Array.isArray(data[field]) || data[field].length !== frameCount + (field === 'hashes' ? 1 : 0)) {
+      fail('Wrong number of entries in ' + field + '.');
+    }
+  }
+  if (!sameKeys(config, DEFAULT_CONFIG) || !sameKeys(config.ablations, DEFAULT_CONFIG.ablations)
+      || !Object.values(config.ablations).every(v => typeof v === 'boolean')
+      || !Object.keys(DEFAULT_CONFIG).every(k => typeof DEFAULT_CONFIG[k] !== 'number' || Number.isFinite(config[k]))
+      || config.stimulus !== data.persistentStimulus || !PERSISTENT_STIMULI.includes(config.stimulus)
+      || !stimulusSchedule.every(s => s === 'pulse' || PERSISTENT_STIMULI.includes(s))) {
+    fail('Invalid R¹² configuration or stimulus schedule.');
+  }
+
+  // The format records the final mode. For the starting view use the first
+  // observable persistent input, falling back to the final mode for pulse-only runs.
+  let mode = stimulusSchedule.find(s => s !== 'pulse') ?? config.stimulus;
+  const session = createSession({
+    runId, psiId, seed: seedInput, maxTicks, eventHistoryLimit: eventHistory.limit,
+    config: { ...config, stimulus: mode }
+  });
+  const initial = session.snapshot();
+  match(data.seed, initial.seed, 'seed');
+  match(data.hashes[0], initial.psiHash, 'hashes[0]');
+  const steps = [];
+  for (const [i, stimulus] of stimulusSchedule.entries()) {
+    if (stimulus === 'pulse') session.queuePulse();
+    else if (stimulus !== mode) {
+      session.setFluxMode(stimulus);
+      mode = stimulus;
+    }
+    const step = session.step();
+    match(data.hashes[i + 1], step.psiHash, 'hashes[' + (i + 1) + ']');
+    match(data.frames[i], step.frame, 'frames[' + i + ']');
+    match(data.eventCounts[i], step.events.length, 'eventCounts[' + i + ']');
+    steps.push(step);
+  }
+
+  if (mode !== config.stimulus) session.setFluxMode(config.stimulus);
+  if (data.pulsePending) session.queuePulse();
+  if (data.playing) session.play();
+  // Compare the whole export as well, including histories, mesh and terminal
+  // settings. Pause only after checking the original playback flag.
+  match(data, session.exportData(), 'session');
+  session.pause();
+  return { session, steps, initial };
+}
+
+// A row is one observed post-step vector. No random or interpolated samples.
+function surface(el){
+  const {width:w,height:h}=el.getBoundingClientRect();
+  if(w<8||h<8) return;
+  const d=Math.min(3,window.devicePixelRatio||1);
+  if(el.width!==Math.round(w*d))el.width=Math.round(w*d);
+  if(el.height!==Math.round(h*d))el.height=Math.round(h*d);
+  const c=el.getContext('2d');
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  c.lineCap='round';c.lineJoin='round';
+  c.font=(w<430?'10px':'11px')+' "SFMono-Regular",Consolas,monospace';
+  const line=(x,y,X,Y,color,size=1)=>{
+    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=size;c.stroke();
+  };
+  const text=(label,x,y,align='center',color='#92a2ad')=>{
+    c.textAlign=align;c.fillStyle=color;c.fillText(label,x,y);
+  };
+  const dot=(x,y,r,color)=>{
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+  };
+  return {c,w,h,line,text,dot};
+}
+const accent='#79e8c0',sky='#8eaffc',gold='#f7bf72';
+function drawHistory(){
+  const ctx=surface($('scene'));if(!ctx)return;
+  const {c,w,h,line,text,dot}=ctx;
+  const first=Math.max(0,index-127);
+  const rows=index<0?[initial]:steps.slice(first,index+1);
+  const n=rows.length,small=w<470;
+  $('rangeLabel').textContent=index<0?'Initial state':'Steps '+first+'–'+index;
+  const peak=Math.max(.1,...rows.flatMap(r=>r.psi.latent.map(Math.abs)));
+  if(heatmap){
+    const left=small?40:56,right=w-7,top=15,base=h-26;
+    const cw=(right-left)/12,ch=(base-top)/n;
+    rows.forEach(({psi,frame},i)=>{
+      const y=top+i*ch;
+      psi.latent.forEach((v,j)=>{
+        c.fillStyle=v<0?'#84a8ff':'#65f0b6';c.globalAlpha=.06+.94*Math.abs(v)/peak;
+        c.fillRect(left+j*cw,y,cw-2,ch+.2);
+      });
+      c.globalAlpha=1;
+      if(frame?.collapseTriggered)line(left-6,y+ch/2,left-3,y+ch/2,gold,3);
+    });
+    for(let i=0;i<12;i++)text(pad(i+1),left+(i+.5)*cw,base+16);
+    for(let i=0;i<Math.min(5,n);i++){
+      const j=Math.round((n-1)*i/Math.max(1,Math.min(4,n-1)));
+      text(index<0?'ψ':first+j,left-11,top+(j+.5)*ch+3,'right');
+    }
+    return;
+  }
+  // Axonometric waterfall. All twelve values have a common linear vertical scale.
+  const dx=w*.17,span=w-dx-(small?57:88),x0=small?13:29;
+  const dy=h*.46,lean=h*.055,scale=(h-dy-lean-54)/(2*peak);
+  const z=i=>n===1?.5:i/(n-1);
+  const X=(j,t)=>x0+j/11*span+dx*(1-t);
+  const Y=(j,t,v=0)=>h*.486+dy*(t-.5)+lean*(j/11-.5)-v*scale;
+  // A shared depth grid at zero, with coordinate labels on the front rail.
+  for(let j=0;j<12;j++){
+    line(X(j,0),Y(j,0),X(j,1),Y(j,1),'#29363f');
+    const end=Y(j,1,-peak)+5;
+    line(X(j,1),Y(j,1),X(j,1),end,'#253139');
+    text(pad(j+1),X(j,1),end+14);
+  }
+  const guides=Math.min(5,n);
+  for(let k=0;k<guides;k++){
+    const i=Math.round((n-1)*k/Math.max(1,guides-1)),t=z(i);
+    const right=X(11,t),y=Y(11,t);
+    line(X(0,t),Y(0,t),right+7,y,'#334149');
+    
+  }
+  for(let i=0;i<n;i++){
+    const {psi,frame}=rows[i],t=z(i),last=i===n-1,event=frame?.collapseTriggered;
+    const pts=psi.latent.map((v,j)=>[X(j,t),Y(j,t,v)]);
+    const color=event?gold:last?'#a3ffdd':'rgb('+Math.round(107-28*t)+','+Math.round(133+102*t)+','+Math.round(236-47*t)+')';
+    c.beginPath();
+    pts.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));
+    c.save();c.lineTo(X(11,t),Y(11,t,-peak));c.lineTo(X(0,t),Y(0,t,-peak));c.closePath();
+    const shade=c.createLinearGradient(0,Y(0,t,peak),0,Y(11,t,-peak));
+    shade.addColorStop(0,last?'#42e5a842':event?'#ffb3574a':'#0a141f9e');
+    shade.addColorStop(1,last?'#58cda400':'#0913160d');
+    c.fillStyle=shade;c.fill();c.restore();
+    c.beginPath();pts.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));
+    c.strokeStyle=color;c.lineWidth=last?2.2:event?1.9:1.05;
+    c.globalAlpha=last||event?1:.49+.34*t;
+    if(last||event){c.shadowBlur=7;c.shadowColor=color}
+    c.stroke();c.shadowBlur=0;c.globalAlpha=1;
+    if(last)pts.forEach(([x,y])=>{dot(x,y,3.6,'#162d2b');dot(x,y,2.2,color)});
+    if(event){
+      const x=X(11,t)+4,y=Y(11,t,psi.latent[11]);
+      c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=gold;c.fillRect(-2.6,-2.6,5.2,5.2);c.restore();
+    }
+  }
+  // Draw the depth labels last so that filled paths cannot cover them.
+  for(let k=0;k<guides;k++){
+    const i=Math.round((n-1)*k/Math.max(1,guides-1)),t=z(i);
+    const label=index<0?'ψ':String(first+i),posX=X(11,t)+12,posY=Y(11,t)+4;
+    c.lineWidth=3;c.strokeStyle='#101519';c.textAlign='left';c.strokeText(label,posX,posY);
+    text(label,posX,posY,'left','#adbdc9');
+  }
+}
+function drawTimeline(){
+  const ctx=surface($('trace'));if(!ctx)return;
+  const {c,w,h,line,text,dot}=ctx;
+  const x0=31,x1=w-12,y0=12,y1=h-23,m=steps.length;
+  const x=i=>x0+(x1-x0)*i/Math.max(1,m-1),y=v=>y1-(y1-y0)*v;
+  for(const v of [0,.25,.5,.75,1]){
+    line(x0,y(v),x1,y(v),'#293037',.9);
+    if(v*2%1===0)text(v.toFixed(1),x0-7,y(v)+4,'right');
+  }
+  if(!m){text('Run or step to begin',w/2,h/2);return}
+  const marks=Math.min(w<520?5:9,m);
+  for(let i=0;i<marks;i++){
+    const j=Math.round(i*(m-1)/Math.max(1,marks-1)),u=x(j);
+    line(u,y0,u,y1,'#272f36',.8);text(j,u,h-4);
+  }
+  let eventX=-10;
+  for(let i=0;i<m;i++)if(steps[i].events.length&&x(i)-eventX>=3){
+    eventX=x(i);line(eventX,y0,eventX,y1,'#e9ad603e');
+    c.save();c.translate(eventX,y0-6);c.rotate(Math.PI/4);c.fillStyle=gold;c.fillRect(-2.6,-2.6,5.2,5.2);c.restore();
+  }
+  for(const [field,color] of [['rho',accent],['reflexConf',sky]]){
+    c.beginPath();steps.forEach((s,i)=>i?c.lineTo(x(i),y(s.frame[field])):c.moveTo(x(0),y(s.frame[field])));
+    c.lineWidth=1.7;c.strokeStyle=color;c.stroke();
+    if(field==='rho'){
+      c.lineTo(x(m-1),y1);c.lineTo(x0,y1);c.closePath();
+      const fill=c.createLinearGradient(0,y0,0,y1);fill.addColorStop(0,'#6ceec730');fill.addColorStop(1,'#6ceec700');
+      c.fillStyle=fill;c.fill();
+    }
+  }
+  const u=x(index);line(u,y0-5,u,y1,'#d7e3e7b0',1.1);
+  for(const [field,color] of [['rho',accent],['reflexConf',sky]]){
+    const v=y(steps[index].frame[field]);dot(u,v,4.7,'#14191f');dot(u,v,3.2,color);
+  }
+}
+function drawAll(){drawHistory();drawTimeline()}
+
+const $=id=>document.getElementById(id);
+const write=(id,s)=>$(id).textContent=s;
+const pad=(v,n=2)=>String(v).padStart(n,'0');
+const fmt=x=>x==null?'—':x.toFixed(4);
+const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+const signed=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(3);
+const params={
+  reflexRate:['Reflex rate',0,1],gammaScale:['Gradient scale',-10,10],
+  tau:['Collapse threshold',0,1],dwell:['Dwell steps',1,16384,1],hold:['Hold steps',0,16384,1],
+  hysteresis:['Hysteresis',0,1],summarizeEvery:['Summary interval',1,16384,1],
+  meshCap:['Memory capacity',1,16384,1],omegaAmp:['Noise amplitude',0,10]
+};
+const mechanisms={memory:'Memory recall',summarize:'Write summaries',omega:'Adaptive noise',collapse:'Collapse'};
+let initial,session,steps=[],index=-1,live,alt=null,heatmap=false,playing=false,timer,notice,busy=false,redraw=0;
+const axisCells=Array.from({length:12},(_,j)=>{
+  const row=document.createElement('div');row.className='axis';
+  row.innerHTML='<span>'+pad(j+1)+'</span><i><u></u></i><b></b>';
+  $('axes').append(row);
+  return {row,bar:row.querySelector('u'),value:row.querySelector('b')};
+});
+function report(s,error=false){
+  clearTimeout(notice);const el=$('status');el.hidden=!s;el.textContent=s;el.className=error?'err':'';
+  if(s)notice=setTimeout(()=>el.hidden=true,error?12000:5500);
+}
+function statTable(rows){
+  const out=[];let stable=0,events=0,rho=0,conf=0;
+  for(const {frame:f,events:ev} of rows){
+    stable+=+f.stable;events+=ev.length;rho+=f.rho;conf+=f.reflexConf;
+    out.push({stable,events,rho,conf});
+  }
+  return out;
+}
+function newRun(seed,config,n){
+  const s=createSession({seed,config});
+  const start=s.snapshot();
+  const frames=s.stepMany(n);
+  install({session:s,initial:start,steps:frames});
+}
+let totals=[],events=[];
+function install(data){
+  stop();report('');alt=null;
+  ({session,initial,steps}=data);
+  live=session.snapshot();
+  index=steps.length-1;
+  totals=statTable(steps);
+  events=steps.flatMap(s=>s.events);
+  $('events').open=false;$('eventList').replaceChildren();
+  $('stim').value=live.persistentStimulus;
+  write('seedLabel',live.seedInput);$('seedLabel').title=String(live.seedInput);
+  render();
+}
+function syncInput(s,stim){
+  if(stim==='pulse')s.queuePulse();
+  else s.setFluxMode(stim);
+}
+function toggleMemory(){
+  stop();
+  if(alt){alt=null;render();return}
+  const config={...live.config,ablations:{...live.config.ablations,memory:!live.config.ablations.memory}};
+  const other=createSession({seed:live.seedInput,config,psiId:live.psiId,runId:live.runId,
+    maxTicks:live.maxTicks,eventHistoryLimit:live.eventHistory.limit});
+  let mode=config.stimulus;
+  // Replay with the entire schedule, including changes and one-step pulses.
+  const branch=steps.map(row=>{
+    if(row.pulse||mode!==row.stimulus)syncInput(other,row.stimulus);
+    if(!row.pulse)mode=row.stimulus;
+    return other.step();
+  });
+  other.setFluxMode(live.persistentStimulus);
+  if(live.pulsePending)other.queuePulse();
+  alt={session:other,steps:branch,stats:statTable(branch),memory:config.ablations.memory,
+    diff:steps.findIndex((row,i)=>row.psi.latent.some((v,k)=>v!==branch[i].psi.latent[k]))};
+  render();
+  if($('variant').getBoundingClientRect().bottom>innerHeight)$('variant').scrollIntoView({block:'nearest'});
+}
+function comparison(){
+  $('variant').hidden=!alt;$('compare').setAttribute('aria-pressed',!!alt);
+  if(!alt)return;
+  const count=index+1;
+  const diff=alt.diff>=0&&alt.diff<=index?'The first state difference occurs at step '+alt.diff+'.':'No state difference through this step.';
+  write('paired',count?'Same seed and inputs, steps 0–'+index+'. '+diff:'Advance the simulation to compare the two runs.');
+  const result=$('results');result.replaceChildren();
+  for(const [on,stats,active] of [[live.config.ablations.memory,totals,true],[alt.memory,alt.stats,false]]){
+    const sum=stats[index];
+    const tr=document.createElement('tr');
+    if(active)tr.className='active';
+    for(const v of [(on?'On':'Off')+(active?' · current':''),sum?fmt(sum.rho/count):'—',sum?fmt(sum.conf/count):'—',sum?pct(sum.stable,count):'—',sum?.events??'—']){
+      const td=document.createElement('td');td.textContent=v;tr.append(td);
+    }
+    result.append(tr);
+  }
+}
+function append(stats,row){
+  const prev=stats.at(-1)||{stable:0,events:0,rho:0,conf:0},f=row.frame;
+  stats.push({stable:prev.stable+(+f.stable),events:prev.events+row.events.length,
+    rho:prev.rho+f.rho,conf:prev.conf+f.reflexConf});
+}
+function advance(n){
+  const target=Math.min(live.maxTicks-1,index+n);
+  while(steps.length<=target){
+    const row=session.step();steps.push(row);
+    if(row.pulse)report('Pulse applied at step '+row.frame.step+'.');
+    events.push(...row.events);append(totals,row);
+    if(alt){
+      const other=alt.session.step();alt.steps.push(other);append(alt.stats,other);
+      if(alt.diff<0&&row.psi.latent.some((v,k)=>v!==other.psi.latent[k]))alt.diff=steps.length-1;
+    }
+  }
+  index=target;
+  if(live.frameCount!==steps.length)live=session.snapshot();
+  if(index===live.maxTicks-1){stop();report('Session limit reached. Export this run or start another.')}
+  render();
+}
+function stop(){playing=false;clearTimeout(timer);cancelAnimationFrame(redraw);redraw=0}
+function pause(){stop();render()}
+function play(){
+  if(playing)return pause();
+  if(busy||index>=live.maxTicks-1)return;
+  playing=true;
+  function tick(){
+    if(!playing)return;
+    advance(1);
+    if(playing)timer=setTimeout(tick,1000/Number($('speed').value));
+  }
+  tick();
+}
+function inspect(i){
+  stop();index=Math.max(0,Math.min(steps.length-1,i));
+  if(!steps.length)index=-1;
+  render();
+}
+function listEvents(){
+  const list=$('eventList');
+  list.replaceChildren();
+  if(!events.length){list.textContent='No collapse events in this run.';return}
+  const show=events.slice(-128).reverse();
+  for(const ev of show){
+    const button=document.createElement('button');
+    button.textContent=ev.step+' · '+BASINS[ev.basinId].label;
+    button.title='Basin '+ev.basinId+' · '+ev.preHash+' → '+ev.postHash;
+    button.onclick=()=>{inspect(ev.step);$('stepLabel').scrollIntoView({block:'nearest'})};
+    list.append(button);
+  }
+  if(events.length>128)list.append('Latest 128 shown. Use the timeline to inspect earlier steps.');
+}
+function render(){
+  const row=steps[index]??initial,f=row.frame,stats=totals[index];
+  const tail=index===steps.length-1,full=index===live.maxTicks-1;
+  const idling=!playing&&tail;
+  const canUpdate=tail&&!full&&!busy;
+  $('run').querySelector('use').setAttribute('href',playing?'#pauseI':'#playI');
+  $('run').querySelector('span').textContent=playing?'Pause':tail?'Run':'Replay';
+  $('phase').className='tag'+(playing?' live':'');
+  write('phase',playing?(tail?'Running':'Replaying'):(idling?'Paused':'Inspecting'));
+  write('stepLabel',index<0?'Initial state':'Step '+pad(index,3));
+  write('hash',row.psiHash);$('hash').title='Diagnostic state hash';
+  write('applied',row.stimulus??'Seed');
+  write('rho',fmt(f?.rho??row.psi.coherence));
+  write('conf',fmt(f?.reflexConf));
+  write('stable',stats?stats.stable+' / '+(index+1):'—');
+  write('count',stats?.events??0);
+  write('eventCount',events.length);
+  const on=live.config.ablations;
+  write('memory','Recall '+(on.memory?'on':'off')+' · Writes '+(on.summarize?'on':'off'));
+  if($('events').open&&$('eventList').dataset.count!==String(events.length)){
+    listEvents();$('eventList').dataset.count=events.length;
+  }
+  $('pulse').setAttribute('aria-pressed',live.pulsePending);
+  $('pulse').querySelector('span').textContent=live.pulsePending?'Queued':'Pulse';
+  for(const id of ['run','step','skip'])$(id).disabled=full||busy;
+  $('inspectBB').disabled=busy||steps.length===0;
+  $('pulse').disabled=!canUpdate||live.pulsePending;
+  $('stim').disabled=!canUpdate;
+  $('seek').max=String(Math.max(0,steps.length-1));$('seek').value=Math.max(0,index);
+  $('seek').disabled=steps.length<2;
+  $('next').disabled=$('latest').disabled=tail;
+  $('prev').disabled=index<1;
+  write('position',index<0?'—':index+' / '+(steps.length-1));
+  axisCells.forEach(({bar,value,row:el},j)=>{
+    const v=row.psi.latent[j],width=Math.min(.5,Math.abs(v)/4)*100;
+    value.textContent=signed(v);bar.style.width=width+'%';
+    bar.style.left=(v<0?50-width:50)+'%';bar.style.backgroundColor=v<0?sky:accent;
+    el.title='Coordinate '+(j+1)+' = '+v;
+  });
+  comparison();
+  if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;drawAll()});
+}
+function save(s,kind){
+  pause();
+  const data=s.exportData();
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  link.download='qosmos-r12-'+String(data.seedInput).replace(/[^a-z0-9_-]/gi,'_').slice(0,36)+'-'+data.frameCount+kind+'.json';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  report('Exported '+data.frameCount+' steps. Open BlackBox and choose Load to inspect the JSON.');
+}
+$('export').onclick=()=>save(session,'');
+$('inspectBB').onclick=()=>{
+  pause();
+  const data=session.exportData();
+  document.dispatchEvent(new CustomEvent('suite-inspect',{detail:{
+    name:'qosmos-r12-'+data.seed+'-'+data.frameCount+'.json',json:JSON.stringify(data)
+  }}));
+};
+$('exportOther').onclick=()=>save(alt.session,alt.memory?'-recall-on':'-recall-off');
+$('load').onclick=()=>{pause();$('file').click()};
+$('file').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file||busy)return;
+  busy=true;pause();$('load').disabled=true;$('settings').disabled=$('reset').disabled=true;
+  try{
+    if(file.size>33554432)throw Error('Choose an R¹² session up to 32 MiB.');
+    const data=JSON.parse(await file.text());
+    install(restoreSession(data));
+    report('Exact replay · '+steps.length+' steps. The state history was rebuilt from the recorded inputs.');
+  }catch(err){
+    report((err instanceof SyntaxError?'Invalid JSON.':err.message)+' Kept the current run.',true);
+  }finally{busy=false;$('load').disabled=$('settings').disabled=$('reset').disabled=false;render()}
+};
+$('run').onclick=play;
+$('step').onclick=()=>{stop();advance(1)};
+$('skip').onclick=()=>{stop();advance(32)};
+$('prev').onclick=()=>inspect(index-1);$('next').onclick=()=>inspect(index+1);$('latest').onclick=()=>inspect(steps.length-1);
+$('seek').oninput=e=>inspect(Number(e.target.value));
+$('stim').onchange=()=>{
+  live=session.setFluxMode($('stim').value);alt?.session.setFluxMode(live.persistentStimulus);render();
+};
+$('pulse').onclick=()=>{
+  live=session.queuePulse();alt?.session.queuePulse();render();
+  if(!playing)report('Pulse queued for step '+steps.length+'. Choose Step or Run to apply it.');
+};
+$('events').ontoggle=()=>{if($('events').open)listEvents()};
+$('compare').onclick=toggleMemory;
+$('reset').onclick=()=>{pause();$('confirmReset').showModal()};
+$('doReset').onclick=()=>{
+  $('confirmReset').close();const start=session.reset({playing:false});install({session,initial:start,steps:[]});
+};
+$('guide').onclick=()=>{pause();$('manual').showModal()};
+for(const id of ['water','map'])$(id).onclick=()=>{
+  heatmap=id==='map';$('water').setAttribute('aria-pressed',!heatmap);$('map').setAttribute('aria-pressed',heatmap);
+  document.querySelector('.landscape .key').innerHTML=heatmap?'<i class="dash blue"></i>− <i class="dash"></i>+':'<i class="dash"></i>State';
+  drawHistory();
+};
+$('verify').onclick=()=>{
+  pause();const results=evaluateSessionCompliance(session.exportData());
+  write('summary',(results.checks.length-results.failures.length)+' of '+results.checks.length+' checks passed for the full '+steps.length+'-step session.');
+  const ul=$('reports');ul.replaceChildren();
+  for(const check of results.checks){
+    const div=document.createElement('div'),b=document.createElement('b');
+    b.textContent=check.status.toUpperCase();b.className=check.status;div.title=check.detail;
+    div.append(check.name,b);ul.append(div);
+  }
+  $('checks').showModal();
+};
+for(const b of document.querySelectorAll('dialog .close'))b.onclick=()=>b.closest('dialog').close();
+$('newStim').innerHTML=$('stim').innerHTML;
+for(const [key,name] of Object.entries(mechanisms)){
+  const label=document.createElement('label'),box=document.createElement('input');
+  box.type='checkbox';box.id='m-'+key;label.append(box,name);$('switches').append(label);
+}
+for(const [key,[name,min,max,step]] of Object.entries(params)){
+  const label=document.createElement('label'),input=document.createElement('input');
+  Object.assign(input,{type:'number',id:'p-'+key,min,max,step:step||'any',required:true});
+  label.append(name,input);$('params').append(label);
+}
+function populate(seed,cfg){
+  $('newSeed').value=seed;$('newStim').value=cfg.stimulus;
+  $('length').value=96;
+  for(const k of Object.keys(mechanisms))$('m-'+k).checked=cfg.ablations[k];
+  for(const k of Object.keys(params))$('p-'+k).value=cfg[k];
+  write('formError','');
+}
+$('settings').onclick=()=>{pause();populate(live.seedInput,live.config);$('config').showModal()};
+$('random').onclick=()=>$('newSeed').value='0x'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
+$('defaults').onclick=()=>populate('0x51e1d',DEFAULT_CONFIG);
+$('configForm').addEventListener('invalid',e=>{if(e.target.closest('details'))e.target.closest('details').open=true},true);
+$('configForm').onsubmit=e=>{
+  e.preventDefault();
+  const cfg={stimulus:$('newStim').value,ablations:{}};
+  for(const k of Object.keys(params))cfg[k]=Number($('p-'+k).value);
+  for(const k of Object.keys(mechanisms))cfg.ablations[k]=$('m-'+k).checked;
+  let seed=$('newSeed').value;
+  if(typeof live.seedInput==='number'&&String(live.seedInput)===seed)seed=live.seedInput;
+  try{newRun(seed,cfg,Number($('length').value));$('config').close()}
+  catch(err){write('formError',err.message)}
+};
+document.addEventListener('keydown',e=>{
+  if(busy||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
+  if(e.code==='Space'&&!e.target.closest('button,summary,a')){e.preventDefault();if(!e.repeat)play()}
+  else if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    e.preventDefault();inspect(e.key==='Home'?0:e.key==='End'?steps.length-1:index+(e.key==='ArrowLeft'?-1:1));
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+newRun('0x51e1d',DEFAULT_CONFIG,96);
+const observer=new ResizeObserver(()=>{
+  if(playing&&$('field').clientWidth===0)pause();
+  drawAll();
+});
+observer.observe($('field'));observer.observe($('plot'));
+
+})();
+})();
+
+;// On Pages, open the same-origin inspector on explicit request only.
+// Pass a File object directly to its import control. Never serialize it into a URL or storage.
+(() => {
+  const button=document.getElementById('inspectBB');
+  if (location.origin!=='https://donaldtuttle.github.io' || !button ||
+      typeof DataTransfer!=='function' || typeof File!=='function') return;
+  const target=new URL('/BlackBox-app/',location.origin);
+  const modal=document.createElement('dialog');
+  modal.id='blackboxPanel';
+  modal.setAttribute('aria-label','BlackBox inspector');
+  modal.innerHTML='<div class="panelBar"><button type="button">‹ Back to '+(document.getElementById('stepLabel')?'Simulator':'AI Meter')+'</button><span role="status">Opening BlackBox…</span></div>';
+  const back=modal.querySelector('button'),label=modal.querySelector('span');
+  document.body.append(modal);
+  let current=null,limit;
+  const dismiss=()=>{
+    if(current && !confirm('Close the inspector? Save any audit you want to keep in BlackBox first.'))return;
+    clearTimeout(limit);modal.close();current?.remove();current=null;
+    document.documentElement.style.overflow='';
+    button.focus({preventScroll:true});
+  };
+  back.onclick=dismiss;
+  modal.oncancel=e=>{e.preventDefault();dismiss()};
+  button.hidden=false;
+  document.addEventListener('suite-inspect',event=>{
+    const {json,name}=event.detail||{};
+    if (modal.open || typeof json!=='string' || typeof name!=='string')return;
+    const frame=document.createElement('iframe');
+    const fail=()=>{
+      if (current!==frame)return;
+      label.textContent='Use Export and Load to open this file manually.';
+      current=null;frame.remove();
+    };
+    frame.title='BlackBox';frame.referrerPolicy='no-referrer';
+    current=frame;label.textContent='Opening BlackBox…';
+    limit=setTimeout(fail,30000);
+    frame.addEventListener('load',()=>{
+      const end=performance.now()+5000;
+      function deliver(){
+        if(current!==frame)return;
+        try{
+          const doc=frame.contentDocument;
+          if(!doc||doc.URL!==target.href)return fail();
+          const input=doc.querySelector('#root input[type="file"]');
+          if(!input){
+            if(performance.now()>=end)return fail();
+            requestAnimationFrame(deliver);return;
+          }
+          const transfer=new DataTransfer();
+          transfer.items.add(new File([json],name,{type:'application/json'}));
+          input.files=transfer.files;
+          if(input.files.length!==1)return fail();
+          input.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+          clearTimeout(limit);label.textContent='Local inspection';
+        }catch{fail()}
+      }
+      deliver();
+    },{once:true});
+    frame.src=target.href;
+    modal.append(frame);
+    document.documentElement.style.overflow='hidden';
+    modal.showModal();
+  });
+})();
+</script>
+<!--
+The original TypeScript sources and license are available at the pinned upstream link below.
+GitHub source https://github.com/donaldtuttle/qoft-calculus/tree/0f440d8d45ea078c61f2fe06ee0a6b9b0f2646bd
+QOFT / QOSMOS — Glyphogenic Calculus v1.0
+Author: ψᴽ-001
+Co-Architect: Zim (Ξ Persona)
+Instantiation: QOSMOS workbench v1 (R¹² latent)
+
+Live workbench: https://glyphogenic-calculus.grok.me
+Canonical skill: ./SKILL.md  (also https://glyphogenic-calculus.grok.me/SKILL.md)
+
+Related repositories:
+- https://github.com/donaldtuttle/qosmos-kernel (public kernel)
+
+The old scaffold, the separate equation writeup, and the core spec are private.
+They are not part of this project. This repository does not depend on them.
+You do not need them to read, run, or check the code here.
+
+Scope limit: operational model. Not a physical claim.
+
+The deployed Grok App Builder UI is the live visualization surface.
+src/engine.ts is a labeled instantiation of SKILL.md Sections 3–5.
+⊕ and ∇Φ formulas in src/engine.ts are instantiation proxies, not canon algebra.
+
+
+Mozilla Public License Version 2.0
+==================================
+
+1. Definitions
+--------------
+
+1.1. "Contributor"
+    means each individual or legal entity that creates, contributes to
+    the creation of, or owns Covered Software.
+
+1.2. "Contributor Version"
+    means the combination of the Contributions of others (if any) used
+    by a Contributor and that particular Contributor's Contribution.
+
+1.3. "Contribution"
+    means Covered Software of a particular Contributor.
+
+1.4. "Covered Software"
+    means Source Code Form to which the initial Contributor has attached
+    the notice in Exhibit A, the Executable Form of such Source Code
+    Form, and Modifications of such Source Code Form, in each case
+    including portions thereof.
+
+1.5. "Incompatible With Secondary Licenses"
+    means
+
+    (a) that the initial Contributor has attached the notice described
+        in Exhibit B to the Covered Software; or
+
+    (b) that the Covered Software was made available under the terms of
+        version 1.1 or earlier of the License, but not also under the
+        terms of a Secondary License.
+
+1.6. "Executable Form"
+    means any form of the work other than Source Code Form.
+
+1.7. "Larger Work"
+    means a work that combines Covered Software with other material, in
+    a separate file or files, that is not Covered Software.
+
+1.8. "License"
+    means this document.
+
+1.9. "Licensable"
+    means having the right to grant, to the maximum extent possible,
+    whether at the time of the initial grant or subsequently, any and
+    all of the rights conveyed by this License.
+
+1.10. "Modifications"
+    means any of the following:
+
+    (a) any file in Source Code Form that results from an addition to,
+        deletion from, or modification of the contents of Covered
+        Software; or
+
+    (b) any new file in Source Code Form that contains any Covered
+        Software.
+
+1.11. "Patent Claims" of a Contributor
+    means any patent claim(s), including without limitation, method,
+    process, and apparatus claims, in any patent Licensable by such
+    Contributor that would be infringed, but for the grant of the
+    License, by the making, using, selling, offering for sale, having
+    made, import, or transfer of either its Contributions or its
+    Contributor Version.
+
+1.12. "Secondary License"
+    means either the GNU General Public License, Version 2.0, the GNU
+    Lesser General Public License, Version 2.1, the GNU Affero General
+    Public License, Version 3.0, or any later versions of those
+    licenses.
+
+1.13. "Source Code Form"
+    means the form of the work preferred for making modifications.
+
+1.14. "You" (or "Your")
+    means an individual or a legal entity exercising rights under this
+    License. For legal entities, "You" includes any entity that
+    controls, is controlled by, or is under common control with You. For
+    purposes of this definition, "control" means (a) the power, direct
+    or indirect, to cause the direction or management of such entity,
+    whether by contract or otherwise, or (b) ownership of more than
+    fifty percent (50%) of the outstanding shares or beneficial
+    ownership of such entity.
+
+2. License Grants and Conditions
+--------------------------------
+
+2.1. Grants
+
+Each Contributor hereby grants You a world-wide, royalty-free,
+non-exclusive license:
+
+(a) under intellectual property rights (other than patent or trademark)
+    Licensable by such Contributor to use, reproduce, make available,
+    modify, display, perform, distribute, and otherwise exploit its
+    Contributions, either on an unmodified basis, with Modifications, or
+    as part of a Larger Work; and
+
+(b) under Patent Claims of such Contributor to make, use, sell, offer
+    for sale, have made, import, and otherwise transfer either its
+    Contributions or its Contributor Version.
+
+2.2. Effective Date
+
+The licenses granted in Section 2.1 with respect to any Contribution
+become effective for each Contribution on the date the Contributor first
+distributes such Contribution.
+
+2.3. Limitations on Grant Scope
+
+The licenses granted in this Section 2 are the only rights granted under
+this License. No additional rights or licenses will be implied from the
+distribution or licensing of Covered Software under this License.
+Notwithstanding Section 2.1(b) above, no patent license is granted by a
+Contributor:
+
+(a) for any code that a Contributor has removed from Covered Software;
+    or
+
+(b) for infringements caused by: (i) Your and any other third party's
+    modifications of Covered Software, or (ii) the combination of its
+    Contributions with other software (except as part of its Contributor
+    Version); or
+
+(c) under Patent Claims infringed by Covered Software in the absence of
+    its Contributions.
+
+This License does not grant any rights in the trademarks, service marks,
+or logos of any Contributor (except as may be necessary to comply with
+the notice requirements in Section 3.4).
+
+2.4. Subsequent Licenses
+
+No Contributor makes additional grants as a result of Your choice to
+distribute the Covered Software under a subsequent version of this
+License (see Section 10.2) or under the terms of a Secondary License (if
+permitted under the terms of Section 3.3).
+
+2.5. Representation
+
+Each Contributor represents that the Contributor believes its
+Contributions are its original creation(s) or it has sufficient rights
+to grant the rights to its Contributions conveyed by this License.
+
+2.6. Fair Use
+
+This License is not intended to limit any rights You have under
+applicable copyright doctrines of fair use, fair dealing, or other
+equivalents.
+
+2.7. Conditions
+
+Sections 3.1, 3.2, 3.3, and 3.4 are conditions of the licenses granted
+in Section 2.1.
+
+3. Responsibilities
+-------------------
+
+3.1. Distribution of Source Form
+
+All distribution of Covered Software in Source Code Form, including any
+Modifications that You create or to which You contribute, must be under
+the terms of this License. You must inform recipients that the Source
+Code Form of the Covered Software is governed by the terms of this
+License, and how they can obtain a copy of this License. You may not
+attempt to alter or restrict the recipients' rights in the Source Code
+Form.
+
+3.2. Distribution of Executable Form
+
+If You distribute Covered Software in Executable Form then:
+
+(a) such Covered Software must also be made available in Source Code
+    Form, as described in Section 3.1, and You must inform recipients of
+    the Executable Form how they can obtain a copy of such Source Code
+    Form by reasonable means in a timely manner, at a charge no more
+    than the cost of distribution to the recipient; and
+
+(b) You may distribute such Executable Form under the terms of this
+    License, or sublicense it under different terms, provided that the
+    license for the Executable Form does not attempt to limit or alter
+    the recipients' rights in the Source Code Form under this License.
+
+3.3. Distribution of a Larger Work
+
+You may create and distribute a Larger Work under terms of Your choice,
+provided that You also comply with the requirements of this License for
+the Covered Software. If the Larger Work is a combination of Covered
+Software with a work governed by one or more Secondary Licenses, and the
+Covered Software is not Incompatible With Secondary Licenses, this
+License permits You to additionally distribute such Covered Software
+under the terms of such Secondary License(s), so that the recipient of
+the Larger Work may, at their option, further distribute the Covered
+Software under the terms of either this License or such Secondary
+License(s).
+
+3.4. Notices
+
+You may not remove or alter the substance of any license notices
+(including copyright notices, patent notices, disclaimers of warranty,
+or limitations of liability) contained within the Source Code Form of
+the Covered Software, except that You may alter any license notices to
+the extent required to remedy known factual inaccuracies.
+
+3.5. Application of Additional Terms
+
+You may choose to offer, and to charge a fee for, warranty, support,
+indemnity or liability obligations to one or more recipients of Covered
+Software. However, You may do so only on Your own behalf, and not on
+behalf of any Contributor. You must make it absolutely clear that any
+such warranty, support, indemnity, or liability obligation is offered by
+You alone, and You hereby agree to indemnify every Contributor for any
+liability incurred by such Contributor as a result of warranty, support,
+indemnity or liability terms You offer. You may include additional
+disclaimers of warranty and limitations of liability specific to any
+jurisdiction.
+
+4. Inability to Comply Due to Statute or Regulation
+---------------------------------------------------
+
+If it is impossible for You to comply with any of the terms of this
+License with respect to some or all of the Covered Software due to
+statute, judicial order, or regulation then You must: (a) comply with
+the terms of this License to the maximum extent possible; and (b)
+describe the limitations and the code they affect. Such description must
+be placed in a text file included with all distributions of the Covered
+Software under this License. Except to the extent prohibited by statute
+or regulation, such description must be sufficiently detailed for a
+recipient of ordinary skill to be able to understand it.
+
+5. Termination
+--------------
+
+5.1. The rights granted under this License will terminate automatically
+if You fail to comply with any of its terms. However, if You become
+compliant, then the rights granted under this License from a particular
+Contributor are reinstated (a) provisionally, unless and until such
+Contributor explicitly and finally terminates Your grants, and (b) on an
+ongoing basis, if such Contributor fails to notify You of the
+non-compliance by some reasonable means prior to 60 days after You have
+come back into compliance. Moreover, Your grants from a particular
+Contributor are reinstated on an ongoing basis if such Contributor
+notifies You of the non-compliance by some reasonable means, this is the
+first time You have received notice of non-compliance with this License
+from such Contributor, and You become compliant prior to 30 days after
+Your receipt of the notice.
+
+5.2. If You initiate litigation against any entity by asserting a patent
+infringement claim (excluding declaratory judgment actions,
+counter-claims, and cross-claims) alleging that a Contributor Version
+directly or indirectly infringes any patent, then the rights granted to
+You by any and all Contributors for the Covered Software under Section
+2.1 of this License shall terminate.
+
+5.3. In the event of termination under Sections 5.1 or 5.2 above, all
+end user license agreements (excluding distributors and resellers) which
+have been validly granted by You or Your distributors under this License
+prior to termination shall survive termination.
+
+************************************************************************
+*                                                                      *
+*  6. Disclaimer of Warranty                                           *
+*  -------------------------                                           *
+*                                                                      *
+*  Covered Software is provided under this License on an "as is"       *
+*  basis, without warranty of any kind, either expressed, implied, or  *
+*  statutory, including, without limitation, warranties that the       *
+*  Covered Software is free of defects, merchantable, fit for a        *
+*  particular purpose or non-infringing. The entire risk as to the     *
+*  quality and performance of the Covered Software is with You.        *
+*  Should any Covered Software prove defective in any respect, You     *
+*  (not any Contributor) assume the cost of any necessary servicing,   *
+*  repair, or correction. This disclaimer of warranty constitutes an   *
+*  essential part of this License. No use of any Covered Software is   *
+*  authorized under this License except under this disclaimer.         *
+*                                                                      *
+************************************************************************
+
+************************************************************************
+*                                                                      *
+*  7. Limitation of Liability                                          *
+*  --------------------------                                          *
+*                                                                      *
+*  Under no circumstances and under no legal theory, whether tort      *
+*  (including negligence), contract, or otherwise, shall any           *
+*  Contributor, or anyone who distributes Covered Software as          *
+*  permitted above, be liable to You for any direct, indirect,         *
+*  special, incidental, or consequential damages of any character      *
+*  including, without limitation, damages for lost profits, loss of    *
+*  goodwill, work stoppage, computer failure or malfunction, or any    *
+*  and all other commercial damages or losses, even if such party      *
+*  shall have been informed of the possibility of such damages. This   *
+*  limitation of liability shall not apply to liability for death or   *
+*  personal injury resulting from such party's negligence to the       *
+*  extent applicable law prohibits such limitation. Some               *
+*  jurisdictions do not allow the exclusion or limitation of           *
+*  incidental or consequential damages, so this exclusion and          *
+*  limitation may not apply to You.                                    *
+*                                                                      *
+************************************************************************
+
+8. Litigation
+-------------
+
+Any litigation relating to this License may be brought only in the
+courts of a jurisdiction where the defendant maintains its principal
+place of business and such litigation shall be governed by laws of that
+jurisdiction, without reference to its conflict-of-law provisions.
+Nothing in this Section shall prevent a party's ability to bring
+cross-claims or counter-claims.
+
+9. Miscellaneous
+----------------
+
+This License represents the complete agreement concerning the subject
+matter hereof. If any provision of this License is held to be
+unenforceable, such provision shall be reformed only to the extent
+necessary to make it enforceable. Any law or regulation which provides
+that the language of a contract shall be construed against the drafter
+shall not be used to construe this License against a Contributor.
+
+10. Versions of the License
+---------------------------
+
+10.1. New Versions
+
+Mozilla Foundation is the license steward. Except as provided in Section
+10.3, no one other than the license steward has the right to modify or
+publish new versions of this License. Each version will be given a
+distinguishing version number.
+
+10.2. Effect of New Versions
+
+You may distribute the Covered Software under the terms of the version
+of the License under which You originally received the Covered Software,
+or under the terms of any subsequent version published by the license
+steward.
+
+10.3. Modified Versions
+
+If you create software not governed by this License, and you want to
+create a new license for such software, you may create and use a
+modified version of this License if you rename the license and remove
+any references to the name of the license steward (except to note that
+such modified license differs from this License).
+
+10.4. Distributing Source Code Form that is Incompatible With Secondary
+Licenses
+
+If You choose to distribute Source Code Form that is Incompatible With
+Secondary Licenses under the terms of this version of the License, the
+notice described in Exhibit B of this License must be attached.
+
+Exhibit A - Source Code Form License Notice
+-------------------------------------------
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+If it is not possible or desirable to put the notice in a particular
+file, then You may include the notice in a location (such as a LICENSE
+file in a relevant directory) where a recipient would be likely to look
+for such a notice.
+
+You may add additional accurate notices of copyright ownership.
+
+Exhibit B - "Incompatible With Secondary Licenses" Notice
+---------------------------------------------------------
+
+  This Source Code Form is "Incompatible With Secondary Licenses", as
+  defined by the Mozilla Public License, v. 2.0.
+
+-->
+</body></html>
