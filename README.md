@@ -17,9 +17,11 @@ Explore how twelve numbers change over time. Run the same inputs with memory rec
 |---|---|---|
 | [R¹² Simulator](https://donaldtuttle.github.io/R12-app/) | Native `qoft-simulator-session/v1` JSON | Change seed, input and mechanisms, queue a pulse, compare recall, or run the session checks |
 | [BlackBox](https://donaldtuttle.github.io/BlackBox-app/) | Native recordings, audits, Meter JSON, and other supported traces | Replay, fork, audit or inspect captured tokens |
-| [AI Meter](https://donaldtuttle.github.io/R12-app/meter/) | Local Meter recordings | Play back tokens and compare recall on a fixed sequence. Live model capture requires a separate local recorder. |
+| [AI Meter](https://donaldtuttle.github.io/R12-app/meter/) | Native simulator JSON, R12-local recordings and BlackBox-Meter traces | Replay simulation steps or recorded tokens and compare recall on the same inputs. Live model capture requires a separate local recorder. |
 
-**Inspect in BlackBox** passes an in-memory file to the inspector. The simulator passes the entire baseline even when you are viewing an earlier step. AI Meter passes the selected baseline, including prompt and token details. To inspect a different run, export its JSON and choose **Load** in BlackBox. Navigation links alone carry no recording data.
+**Simulator to AI Meter** — Choose **Export JSON** in the simulator, then **Open JSON** in AI Meter and select the same `qosmos-r12-*.json` file. The replay opens at the last recorded step. Press **Play** to restart or move the slider to an earlier step to try **Disable recall after this step**. The simulator records twelve state values and events. Text and ranked token choices require a Meter recording.
+
+**Inspect in BlackBox** passes an in-memory file to the inspector. The simulator passes the entire baseline even when you are viewing an earlier step. AI Meter passes the original simulator session or the selected token baseline, including prompt and token details when recorded. To inspect a different run, export its JSON and choose **Load** in BlackBox. Navigation links alone carry no recording data.
 
 ## Offline and privacy
 

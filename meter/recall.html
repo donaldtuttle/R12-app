@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xzZannHz45zAKXwL5wmc6welYXY1dVDwFAEhIjV9/n8='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DQMzjlHh7SwM1DPEZoswlqk2srb9K8K8bchs/t7spok='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>R¹² | Recall comparison</title>
 <style>
 *{box-sizing:border-box}body{background:#0b161d;color:#ebf5f6;font:16px/1.55 system-ui,sans-serif;margin:0}main{max-width:1000px;padding:32px 4%;margin:auto}small,label{font:13px/1.5 ui-monospace,monospace;color:#afc5cc}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:7px 0}b,.teal{color:#5fe0ca}.gold,#warning{color:#ffcb77}h2{font-size:18px;margin:6px 0}button,.btn{font:14px system-ui;cursor:pointer;display:inline-block;color:#daeeef;background:#21404b;border:1px solid #416776;padding:9px 14px;border-radius:7px}button:disabled{opacity:.4;cursor:default}.btn{background:#62ddc6;color:#12242b;font-weight:650}section{border:1px solid #28404c;border-radius:15px;background:#10242e;padding:18px;margin-top:14px}.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}input[type=range]{flex:1;min-width:120px;accent-color:#59d5bc}table{font-size:15px;font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}td,th{text-align:right;padding:7px;border-bottom:1px solid #2d4754}th:first-child,td:first-child{text-align:left}th{color:#acc6cc;font-size:14px}#source{overflow-wrap:anywhere}svg{width:100%;display:block}p{margin:8px 0}.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}footer{font-size:14px;color:#b7cbd2;margin:18px 0}#error{color:#ffb399}@media(max-width:680px){.charts{grid-template-columns:1fr;gap:0}td,th{padding:5px 3px;font-size:13px}section{padding:12px}}
@@ -85,7 +85,8 @@ td,th{border-color:var(--line)}
 <main>
 <small class=eyebrow>AI Meter · Recall comparison</small>
 <h1>What changes without recall?</h1>
-<div class=tools><button id=open>Open Meter JSON</button><input type=file id=file accept=".json" hidden><button id=reset>Load synthetic demo</button><button id=csv>Save comparison CSV</button></div>
+<p>Choose an R¹² simulator session with recall on, a single Meter recording or a BlackBox-Meter trace.</p>
+<div class=tools><button id=open>Open JSON</button><input type=file id=file accept=".json,application/json" hidden><button id=reset>Load synthetic demo</button><button id=csv>Save comparison CSV</button></div>
 <p id=error role=alert></p><p id=source role=status></p>
 <section>
 <div class=tools><label for=cut>Recall off after step <b id=at></b></label><input type=range id=cut min=0 step=1><button id=target>Use step 118</button></div>
@@ -96,11 +97,1099 @@ td,th{border-color:var(--line)}
 <div class=charts><section><h2>Coherence · ρ</h2><div id=rho></div></section><section><h2>Self-model agreement · P_Conf</h2><div id=reflexConf></div></section></div>
 <footer>
 <div class=tools><span class=teal>━━ Recall on</span><span class=gold>┄┄ Recall off</span><span>Vertical line marks the last unchanged step.</span></div>
-<p>Both paths use the same token inputs and noise seed. The second path stops reading stored summaries after the selected step. It still writes summaries and updates its self-model. The first summary is written at step 12. The charts have separate vertical scales.</p>
-<p>This compares the external R¹² observer. The token stream and probabilities stay fixed. The comparison runs entirely on this device. The synthetic demo uses 160 invented token choices and scores. To test step 118, record at least 120 visible tokens in Meter 2.1, save Meter JSON and open it here. A longer answer gives a more informative comparison.</p>
-<small>Engine adapted from donaldtuttle/qoft-calculus · src/engine.ts · 0f440d8 · MPL 2.0 · External token adapter v1, Meter 2.1. Baseline checks use an absolute tolerance of 10⁻⁹.</small>
+<p>Both paths start with the same seed and inputs. The second path stops reading stored summaries after the selected step. The charts have separate vertical scales.</p>
+<p>Simulator files use the recorded input schedule. Meter files keep the recorded tokens and probabilities fixed. The demo uses 160 synthetic tokens. Choose a recording with at least 120 steps to try step 118.</p>
+<small>Engine adapted from donaldtuttle/qoft-calculus · src/engine.ts · 0f440d8 · MPL 2.0 · External token adapter v1, Meter 2.1. Native sessions use exact replay. Token recordings use a tolerance of 10⁻⁹.</small>
 </footer></main>
 <script>
+// Native simulation uses the same pinned engine and verifier as R¹² Simulator.
+// donaldtuttle/qoft-calculus @ 0f440d8, engine.ts and session.ts, MPL 2.0.
+// Keep it isolated from the separate token adapter (which injects a vector).
+const NativeR12=(()=>{
+'use strict';
+/**
+ * QOSMOS workbench v1 engine — INSTANTIATION, not canon law.
+ * Closed operator set only. ⊕ and ∇Φ formulas are labeled proxies.
+ * RNG: Mulberry32 from ctx.seed. Never Math.random in ticks.
+ *
+ * Public Typed Realization A (R¹²).
+ * The live Glyphogenic Calculus workbench is a separate Typed Realization B.
+ * They share SKILL.md contract but are not trajectory-equivalent under the same seed.
+ */
+
+                           
+
+                   
+             
+            
+              
+                    
+                     
+                   
+  
+
+                                                                            
+                                                                                           
+                                                                   
+                                                                               
+
+                             
+              
+               
+                  
+                              
+             
+  
+
+                            
+                
+               
+                
+              
+                    
+                   
+                     
+                  
+                
+                  
+                             
+                 
+                                  
+  
+
+                             
+               
+                 
+                  
+                   
+                     
+                  
+              
+  
+
+                                                                              
+                                                                               
+
+                                                                                      
+
+                         
+                    
+                  
+                     
+                 
+  
+
+                            
+            
+                     
+                     
+              
+                
+               
+                     
+                         
+                  
+                   
+                     
+                       
+  
+
+                   
+                
+               
+               
+                
+                       
+                 
+                                
+                   
+                  
+                     
+                   
+                   
+                     
+                                                             
+                        
+  
+
+const BASINS                                   = [
+  { label: "closure", latent: [1.2, 0.4, 0.1, 0, 0.2, 0, 0, 0.1, 0, 0, 0, 0] },
+  { label: "insight", latent: [0.3, 1.3, 0.2, 0.4, 0, 0.1, 0, 0, 0.2, 0, 0, 0] },
+  { label: "identity", latent: [0.8, 0.8, 1.0, 0.1, 0, 0, 0.2, 0, 0, 0.1, 0, 0] },
+  { label: "tension", latent: [-0.9, 0.6, 0.3, 1.1, 0.2, 0, 0, 0.3, 0, 0, 0.1, 0] },
+  { label: "recall", latent: [0.2, -0.4, 0.7, 0, 1.0, 0.3, 0.1, 0, 0, 0, 0.2, 0] },
+  { label: "threshold", latent: [0, 0.2, -0.3, 0.5, 0.1, 1.2, 0.4, 0.1, 0, 0, 0, 0.2] },
+];
+
+const DEFAULT_CONFIG               = {
+  D: 12,
+  reflexRate: 0.1,
+  gammaScale: 0.32,
+  tau: 0.78,
+  dwell: 2,
+  hold: 6,
+  hysteresis: 0.08,
+  summarizeEvery: 12,
+  meshCap: 48,
+  omegaAmp: 0.055,
+  stimulus: "periodic",
+  ablations: { collapse: true, memory: true, summarize: true, omega: true },
+};
+
+function mulberry32(seed        )               {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function gaussian(rng              )         {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function clamp(x        , lo        , hi        )         {
+  return Math.max(lo, Math.min(hi, x));
+}
+function zeros(n        )      { return Array(n).fill(0); }
+function add(a     , b     )      { return a.map((v, i) => v + b[i]); }
+function sub(a     , b     )      { return a.map((v, i) => v - b[i]); }
+function scale(a     , s        )      { return a.map((v) => v * s); }
+function norm(a     )         { return Math.sqrt(a.reduce((s, v) => s + v * v, 0)); }
+
+function boundVec(a     )                               {
+  let clamped = false;
+  let v = a.map((x) => {
+    const y = clamp(x, -2, 2);
+    if (y !== x) clamped = true;
+    return y;
+  });
+  const n = norm(v);
+  if (n > 2) { v = scale(v, 2 / n); clamped = true; }
+  return { v, clamped };
+}
+
+function hashPsi(psi     )         {
+  const parts = psi.latent.map((x) => x.toFixed(6)).join(",");
+  const basin = psi.basinId ?? -1;
+  const raw = `${psi.id}|${psi.t}|${parts}|${psi.coherence.toFixed(6)}|${psi.fluxEnergy.toFixed(6)}|${basin}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function seedToInt(seed                 )         {
+  if (typeof seed === "number") return seed >>> 0;
+  let h = 0;
+  const s = seed.replace(/^0x/i, "");
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) >>> 0;
+  return h || 1;
+}
+
+function isInt(n        )          { return Number.isInteger(n); }
+
+function validateConfig(cfg              )       {
+  if (cfg.D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${cfg.D}). Basins are fixed at twelve dimensions.`);
+  if (!Number.isFinite(cfg.reflexRate) || cfg.reflexRate < 0 || cfg.reflexRate > 1) throw new Error(`reflexRate must be finite in [0,1], got ${cfg.reflexRate}`);
+  if (!Number.isFinite(cfg.tau) || cfg.tau < 0 || cfg.tau > 1) throw new Error(`tau must be finite in [0,1], got ${cfg.tau}`);
+  if (!Number.isFinite(cfg.dwell) || !isInt(cfg.dwell) || cfg.dwell < 1) throw new Error(`dwell must be integer >= 1, got ${cfg.dwell}`);
+  if (!Number.isFinite(cfg.hold) || !isInt(cfg.hold) || cfg.hold < 0) throw new Error(`hold must be integer >= 0, got ${cfg.hold}`);
+  if (!Number.isFinite(cfg.hysteresis) || cfg.hysteresis < 0) throw new Error(`hysteresis must be finite >= 0, got ${cfg.hysteresis}`);
+  if (!Number.isFinite(cfg.summarizeEvery) || !isInt(cfg.summarizeEvery) || cfg.summarizeEvery < 1) throw new Error(`summarizeEvery must be integer >= 1, got ${cfg.summarizeEvery}`);
+  if (!Number.isFinite(cfg.meshCap) || !isInt(cfg.meshCap) || cfg.meshCap < 1) throw new Error(`meshCap must be integer >= 1, got ${cfg.meshCap}`);
+  if (!Number.isFinite(cfg.omegaAmp) || cfg.omegaAmp < 0) throw new Error(`omegaAmp must be non-negative finite, got ${cfg.omegaAmp}`);
+  if (!Number.isFinite(cfg.gammaScale)) throw new Error(`gammaScale must be finite`);
+}
+
+function initCtx(runId        , seed                 , config                        = {})      {
+  const cfg               = { ...DEFAULT_CONFIG, ...config, ablations: { ...DEFAULT_CONFIG.ablations, ...(config.ablations ?? {}) } };
+  validateConfig(cfg);
+  return {
+    runId, seed: seedToInt(seed), step: 0, phase: 0, config: cfg,
+    selfModel: zeros(cfg.D), selfModelInitialized: false, priorRho: 0.42, priorGamma: zeros(cfg.D),
+    dwellCount: 0, holdLeft: 0, mesh: [], nextMeshId: 0, stateHistory: [], trace: [],
+  };
+}
+
+function initPsi(id        , seed        , D = 12)      {
+  if (D !== 12) throw new Error(`R¹² realization requires D === 12 (got D=${D})`);
+  const rng = mulberry32(seed ^ 0x9e3779b9);
+  const latent = Array.from({ length: D }, () => (rng() * 2 - 1) * 0.6);
+  return { id, t: 0, latent: boundVec(latent).v, coherence: 0.42, fluxEnergy: 0 };
+}
+
+/**
+ * Realization-local initial condition for the lagged reflexive cache.
+ * This does not invoke Πᴽ or consume a tick; it prevents an absent prior
+ * observation from being represented as a twelve-dimensional zero state.
+ */
+function warmStartSelfModel(psi     , ctx     )       {
+  if (psi.latent.length !== ctx.config.D || psi.latent.some((value) => !Number.isFinite(value))) {
+    throw new Error(`self-model warm start requires ${ctx.config.D} finite latent components`);
+  }
+  ctx.selfModel = psi.latent.slice();
+  ctx.selfModelInitialized = true;
+}
+
+function projectReflex(psi     , ctx     )            {
+  if (!ctx.selfModelInitialized) warmStartSelfModel(psi, ctx);
+  const b = ctx.config.reflexRate;
+  ctx.selfModel = add(scale(ctx.selfModel, 1 - b), scale(psi.latent, b));
+  const conf = Math.exp(-norm(sub(psi.latent, ctx.selfModel)));
+  return { latent: ctx.selfModel.slice(), selfModel: ctx.selfModel.slice(), confidence: conf };
+}
+
+function stimulusVec(stim          , t        , D        , rng              )      {
+  const v = zeros(D);
+  const w = (t % 64) / 64;
+  if (stim === "quiet") return v;
+  if (stim === "align") { for (let i = 0; i < D; i++) v[i] = 0.15 * Math.cos((t + i) * 0.11); }
+  else if (stim === "disrupt") { for (let i = 0; i < D; i++) v[i] = (rng() * 2 - 1) * 0.55; }
+  else if (stim === "pulse") { const p = t % 16 < 2 ? 0.7 : 0.05; for (let i = 0; i < D; i++) v[i] = p * Math.sin(i + t * 0.2); }
+  else if (stim === "periodic") { for (let i = 0; i < D; i++) v[i] = 0.22 * Math.sin(t * 0.17 + i * 0.5); }
+  else if (stim === "basin") { const b = BASINS[t % BASINS.length].latent; for (let i = 0; i < D; i++) v[i] = 0.35 * (b[i] ?? 0); }
+  return scale(v, 0.4 + 0.6 * w);
+}
+
+function omegaMu(psi     , ctx     )                {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761) ^ 0xa5a5a5a5) >>> 0);
+  const stuck = psi.coherence > 0.85 && norm(ctx.priorGamma) < 0.05;
+  const raisedBecauseStuck = stuck;
+  const amp = ctx.config.omegaAmp * (stuck ? 2.2 : 1);
+  const active = ctx.config.ablations.omega && amp > 0;
+  if (!active) return { amp: 0, kind: "inactive", active: false, raisedBecauseStuck, noise: zeros(ctx.config.D) };
+  const noise = Array.from({ length: ctx.config.D }, () => gaussian(rng) * amp);
+  return { amp, kind: "gaussian", active: true, raisedBecauseStuck, noise };
+}
+
+function sampleFlux(psi     , ctx     , recall               , omega                )             {
+  const rng = mulberry32((ctx.seed ^ (ctx.step * 2654435761)) >>> 0);
+  let data = stimulusVec(ctx.config.stimulus, ctx.step, ctx.config.D, rng);
+  const om = omega ?? omegaMu(psi, ctx);
+  if (om.active) data = add(data, om.noise);
+  if (recall && ctx.config.ablations.memory) data = add(data, scale(recall.latent, 0.25 * recall.similarity));
+  return { fieldId: ctx.config.stimulus, data, timestamp: ctx.step, energy: norm(data) };
+}
+
+function gradient(psi     , flux            , ctx     )        {
+  const dPhi = sub(flux.data, psi.latent);
+  const g = 0.2 + 0.8 * psi.coherence;
+  let vec = scale(dPhi, ctx.config.gammaScale * g);
+  const mag = norm(vec);
+  if (mag > 1.4) vec = scale(vec, 1.4 / mag);
+  return { vec, magnitude: norm(vec), basis: "dPhi_proxy" };
+}
+
+function fuse(reflex           , gamma       , psi     , ctx     )         {
+  const rho = psi.coherence;
+  const mix = clamp(0.35 + 0.5 * rho, 0.2, 0.9);
+  const gate = clamp(0.15 + 0.7 * (1 - 0.45 * rho), 0.1, 1);
+  const raw = add(reflex.latent, scale(gamma.vec, gate * (1 - mix)));
+  const { v, clamped } = boundVec(raw);
+  return { psi: { ...psi, t: psi.t + 1, latent: v }, mix, gate, clamped };
+}
+
+function alignment(a     , b     )         {
+  const na = norm(a), nb = norm(b);
+  if (na < 1e-9 || nb < 1e-9) return 0;
+  const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+  return clamp((dot / (na * nb) + 1) / 2, 0, 1);
+}
+
+function rhoOf(psi     , flux            , gamma       , prior        )         {
+  const align = alignment(psi.latent, flux.data);
+  const calm = 1 / (1 + flux.energy);
+  const focus = 1 / (1 + gamma.magnitude);
+  const raw = 0.5 * align + 0.25 * calm + 0.15 * focus + 0.1 * prior;
+  return clamp(0.65 * raw + 0.35 * prior, 0, 1);
+}
+
+function entropyOf(latent     )         {
+  const bins = Array(8).fill(1e-9);
+  for (const x of latent) {
+    const i = clamp(Math.floor(((x + 2) / 4) * 8), 0, 7);
+    bins[i] += Math.abs(x) + 0.05;
+  }
+  const z = bins.reduce((s, v) => s + v, 0);
+  let h = 0;
+  for (const b of bins) { const p = b / z; h -= p * Math.log2(p); }
+  return h / 3;
+}
+
+function collapsePredicate(rho        , ctx     )          {
+  if (!ctx.config.ablations.collapse) return false;
+  if (ctx.holdLeft > 0) return false;
+  const floor = ctx.config.tau - ctx.config.hysteresis;
+  if (rho >= ctx.config.tau) ctx.dwellCount += 1;
+  else if (rho < floor) ctx.dwellCount = 0;
+  return ctx.dwellCount >= ctx.config.dwell;
+}
+
+function nearestBasin(latent     )         {
+  let best = 0, bestD = Infinity;
+  BASINS.forEach((b, i) => {
+    const d = norm(sub(latent, b.latent));
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+
+function collapse(psi     , ctx     )                                     {
+  const pre = hashPsi(psi);
+  const id = nearestBasin(psi.latent);
+  const target = BASINS[id].latent;
+  const mixed = add(scale(psi.latent, 0.18), scale(target, 0.82));
+  const next      = { ...psi, latent: boundVec(mixed).v, basinId: id, coherence: Math.max(psi.coherence, 0.82) };
+  ctx.holdLeft = ctx.config.hold + 1;
+  ctx.dwellCount = 0;
+  return {
+    psi: next,
+    event: {
+      step: ctx.step, reason: `basin:${BASINS[id].label}`,
+      preHash: pre, postHash: hashPsi(next),
+      energyDrop: Math.max(0, norm(psi.latent) - norm(next.latent)),
+      basinId: id, rho: next.coherence,
+    },
+  };
+}
+
+function summarize(ctx     )                       {
+  if (!ctx.config.ablations.summarize) return;
+  if (ctx.step === 0 || ctx.step % ctx.config.summarizeEvery !== 0) return;
+  const window = ctx.stateHistory.slice(-ctx.config.summarizeEvery);
+  if (!window.length) return;
+  const D = ctx.config.D;
+  const pooled = zeros(D);
+  let rhoSum = 0;
+  for (const s of window) {
+    for (let i = 0; i < D; i++) pooled[i] += s.latent[i];
+    rhoSum += s.rho;
+  }
+  const n = window.length;
+  for (let i = 0; i < D; i++) pooled[i] /= n;
+  const node           = { id: ctx.nextMeshId++, latent: pooled, rho: rhoSum / n, step: ctx.step };
+  ctx.mesh.push(node);
+  if (ctx.mesh.length > ctx.config.meshCap) ctx.mesh.shift();
+  return node;
+}
+
+function recall(psi     , ctx     )                           {
+  if (!ctx.config.ablations.memory || !ctx.mesh.length) return;
+  let best                          ;
+  for (const n of ctx.mesh) {
+    const sim = alignment(psi.latent, n.latent);
+    if (sim >= 0.15 && (!best || sim > best.similarity)) best = { latent: n.latent, similarity: sim, nodeId: n.id };
+  }
+  return best;
+}
+
+function xiStep(psi     , ctx     )                                                                  {
+  ctx.step = psi.t;
+  if (ctx.holdLeft > 0) ctx.holdLeft -= 1;
+
+  const reflex = projectReflex(psi, ctx);
+  const rec = recall(psi, ctx);
+  const omega = omegaMu(psi, ctx); // single evaluation per tick
+  const flux = sampleFlux(psi, ctx, rec, omega);
+  const gamma = gradient(psi, flux, ctx);
+  const fused = fuse(reflex, gamma, psi, ctx);
+  let next = fused.psi;
+  next.fluxEnergy = flux.energy;
+  next.coherence = rhoOf(next, flux, gamma, ctx.priorRho);
+
+  const drift = norm(sub(gamma.vec, ctx.priorGamma));
+  const events                  = [];
+  let collapsed = false;
+
+  if (collapsePredicate(next.coherence, ctx)) {
+    const c = collapse(next, ctx);
+    next = c.psi;
+    events.push(c.event);
+    collapsed = true;
+  }
+
+  const ent = entropyOf(next.latent);
+  const tags = ["tick", `phase:${ctx.phase}`];
+  if (collapsed) tags.push("collapse");
+  if (omega.active) tags.push("omega");
+  if (omega.raisedBecauseStuck) tags.push("omega_raised");
+
+  const frame               = {
+    runId: ctx.runId, step: ctx.step, phase: ctx.phase,
+    rho: next.coherence, phiEnergy: flux.energy, gammaMag: gamma.magnitude,
+    reflexConf: reflex.confidence, entropy: ent, drift,
+    stable: next.coherence > 0.7 && drift < 0.12,
+    collapseTriggered: collapsed, tags,
+    scalars: {
+      mix: fused.mix, gate: fused.gate, dGamma: drift,
+      stateNorm: norm(next.latent), reflexNorm: norm(reflex.latent), deltaPsi: norm(sub(next.latent, psi.latent)),
+      omegaAmp: omega.amp, omegaActive: omega.active ? 1 : 0, omegaRaised: omega.raisedBecauseStuck ? 1 : 0,
+    },
+  };
+
+  ctx.trace.push(frame);
+  ctx.stateHistory.push({ latent: next.latent.slice(), rho: next.coherence, step: ctx.step });
+  if (ctx.stateHistory.length > Math.max(ctx.config.summarizeEvery * 2, 64)) ctx.stateHistory.shift();
+  summarize(ctx);
+
+  ctx.priorRho = next.coherence;
+  ctx.priorGamma = gamma.vec.slice();
+  ctx.phase = (ctx.phase + 1) % 8;
+  return { psi_next: next, frame, events };
+}
+
+function run(n        , seed                 , config                        = {}) {
+  const ctx = initCtx("run", seed, config);
+  let psi = initPsi("ψ", ctx.seed, ctx.config.D);
+  warmStartSelfModel(psi, ctx);
+  const frames                 = [];
+  const events                  = [];
+  const hashes           = [hashPsi(psi)];
+  for (let i = 0; i < n; i++) {
+    const out = xiStep(psi, ctx);
+    psi = out.psi_next;
+    frames.push(out.frame);
+    events.push(...out.events);
+    hashes.push(hashPsi(psi));
+  }
+  return { psi, ctx, frames, events, hashes };
+}
+
+
+
+/**
+ * DOM-free session adapter for Public Typed Realization A (R¹²).
+ *
+ * This file adds scheduling and serialization around the frozen engine. It does
+ * not define QOFT operators. Every actual state transition is delegated to
+ * xiStep, preserving the root SKILL.md v1.0 tick contract.
+ */
+
+
+
+const SESSION_SCHEMA_VERSION = "qoft-simulator-session/v1"         ;
+const SESSION_REALIZATION = "Public Typed Realization A (R¹²)"         ;
+const SESSION_CLAIM_BOUNDARY = "Operational R¹² software realization only; no physical, quantum, neural, consciousness, or universal-observer claim."         ;
+const SESSION_PROVENANCE = {
+  enginePath: "src/engine.ts",
+  engineGitBlob: "e492c1d51ff5f8bf4ee1b7a4ff5a1135440ce6d5",
+  rootSkillPath: "SKILL.md",
+  rootSkillGitBlob: "8281e74ed18f121246833012cccbc2f052d13e98",
+  stampedGenealogySha256: "6cf7ec4cbed5d3da747d80bfb4c60ea8e7466475b7b9cc003dabe7e06c9d6ea0",
+}         ;
+Object.freeze(SESSION_PROVENANCE);
+const PERSISTENT_STIMULI = Object.freeze(["quiet", "align", "disrupt", "periodic", "basin"]         );
+
+                                                                     
+                                   
+
+                                                                            
+                                 
+  
+
+                                           
+               
+                
+                
+         
+           
+          
+                
+                    
+             
+              
+   
+
+                              
+                 
+                 
+              
+                             
+                             
+                    
+                    
+  
+
+                                   
+              
+                    
+  
+
+                           
+                     
+                 
+           
+                  
+                      
+                          
+  
+
+                                   
+                
+                
+                     
+                          
+  
+
+                                  
+                   
+              
+               
+  
+
+                               
+                                               
+                                          
+                
+                
+                  
+               
+                   
+                   
+                        
+                                         
+                       
+           
+                  
+                                   
+                               
+                     
+                     
+                      
+                       
+                                     
+                   
+                                    
+  
+
+                                               
+                                               
+                                        
+                         
+                   
+                               
+                        
+                       
+  
+
+const DEFAULT_EVENT_HISTORY_LIMIT = 128;
+const MAX_TICKS_LIMIT = 16_384;
+const DEFAULT_MAX_TICKS = MAX_TICKS_LIMIT;
+const RECENT_FRAME_LIMIT = 256;
+const EXPORTED_STATE_HISTORY_LIMIT = 256;
+const ABLATION_KEYS = ["collapse", "memory", "summarize", "omega"]         ;
+const CONFIG_KEYS = [
+  "D",
+  "reflexRate",
+  "gammaScale",
+  "tau",
+  "dwell",
+  "hold",
+  "hysteresis",
+  "summarizeEvery",
+  "meshCap",
+  "omegaAmp",
+  "stimulus",
+  "ablations",
+]         ;
+const LIVE_CONFIG_KEYS = [
+  "reflexRate",
+  "gammaScale",
+  "tau",
+  "dwell",
+  "hold",
+  "hysteresis",
+  "summarizeEvery",
+  "meshCap",
+  "omegaAmp",
+]         ;
+
+function assertPersistentStimulus(value         )                                      {
+  if (!PERSISTENT_STIMULI.includes(value                      )) {
+    throw new Error(
+      `Persistent stimulus must be one of ${PERSISTENT_STIMULI.join(", ")}; use queuePulse() for a one-tick pulse.`,
+    );
+  }
+}
+
+function assertEventHistoryLimit(value        )       {
+  if (!Number.isFinite(value) || !Number.isInteger(value) || value < 1) {
+    throw new Error(`eventHistoryLimit must be an integer >= 1, got ${value}`);
+  }
+}
+
+function assertMaxTicks(value        )       {
+  if (!Number.isFinite(value) || !Number.isInteger(value) || value < 1 || value > MAX_TICKS_LIMIT) {
+    throw new Error(`maxTicks must be an integer in [1, ${MAX_TICKS_LIMIT}], got ${value}`);
+  }
+}
+
+function assertSeed(value      )       {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error(`Numeric seed must be finite, got ${value}`);
+    return;
+  }
+  if (value.length > 128) throw new Error("String seed must be at most 128 characters");
+}
+
+function assertIdentifier(name        , value        , maxLength        )       {
+  if (value.length < 1 || value.length > maxLength) {
+    throw new Error(`${name} must contain 1 to ${maxLength} characters`);
+  }
+}
+
+function cloneAblations(value           )            {
+  return { ...value };
+}
+
+function cloneConfig(value              )               {
+  return { ...value, ablations: cloneAblations(value.ablations) };
+}
+
+function clonePsi(value     )      {
+  return { ...value, latent: value.latent.slice() };
+}
+
+function cloneFrame(value              )               {
+  return { ...value, tags: value.tags.slice(), scalars: { ...value.scalars } };
+}
+
+function cloneEvent(value               )                {
+  return { ...value };
+}
+
+function cloneMeshNode(value          )           {
+  return { ...value, latent: value.latent.slice() };
+}
+
+function normalizeConfig(input                    = {})               {
+  const allowed = new Set        (CONFIG_KEYS);
+  for (const key of Object.keys(input)) {
+    if (!allowed.has(key)) throw new Error(`Unknown engine config key: ${key}`);
+  }
+  const persistentStimulus = input.stimulus ?? DEFAULT_CONFIG.stimulus;
+  assertPersistentStimulus(persistentStimulus);
+  validateAblationPatch(input.ablations ?? {});
+  return {
+    ...DEFAULT_CONFIG,
+    ...input,
+    stimulus: persistentStimulus,
+    ablations: { ...DEFAULT_CONFIG.ablations, ...(input.ablations ?? {}) },
+  };
+}
+
+function validateFullConfig(seed      , config              )               {
+  // initCtx is the engine-owned validation boundary. The temporary context is
+  // discarded; only its normalized, validated configuration is retained.
+  return cloneConfig(initCtx("session-config-validation", seed, cloneConfig(config)).config);
+}
+
+function validateAblationPatch(patch                    )       {
+  const allowed = new Set        (ABLATION_KEYS);
+  for (const [key, value] of Object.entries(patch)) {
+    if (!allowed.has(key)) throw new Error(`Unknown ablation: ${key}`);
+    if (typeof value !== "boolean") throw new Error(`Ablation ${key} must be boolean`);
+  }
+}
+
+function validateLiveConfigPatch(patch                 )       {
+  const allowed = new Set        (LIVE_CONFIG_KEYS);
+  for (const key of Object.keys(patch)) {
+    if (!allowed.has(key)) throw new Error(`Config ${key} is not live-editable`);
+  }
+}
+
+class QosmosSession {
+                   runId        ;
+                   psiId        ;
+                   eventHistoryLimit        ;
+                   maxTicks        ;
+          seedInput      ;
+          ctx     ;
+          psi     ;
+          playingState         ;
+          pulseQueued = false;
+          persistentFlux                    ;
+          retainedEvents                  = [];
+          totalEvents = 0;
+          hashes           = [];
+          stimulusSchedule             = [];
+          eventCounts           = [];
+          pulseSteps           = [];
+
+  constructor(options                 = {}) {
+    this.runId = options.runId ?? "qosmos-simulator";
+    this.psiId = options.psiId ?? "ψ";
+    this.seedInput = options.seed ?? "0x51e1d";
+    this.eventHistoryLimit = options.eventHistoryLimit ?? DEFAULT_EVENT_HISTORY_LIMIT;
+    this.maxTicks = options.maxTicks ?? DEFAULT_MAX_TICKS;
+    this.playingState = options.playing ?? false;
+
+    assertEventHistoryLimit(this.eventHistoryLimit);
+    assertMaxTicks(this.maxTicks);
+    assertSeed(this.seedInput);
+    assertIdentifier("runId", this.runId, 128);
+    assertIdentifier("psiId", this.psiId, 64);
+    const config = normalizeConfig(options.config);
+    this.persistentFlux = config.stimulus                      ;
+    this.ctx = initCtx(this.runId, this.seedInput, config);
+    this.psi = initPsi(this.psiId, this.ctx.seed, this.ctx.config.D);
+    warmStartSelfModel(this.psi, this.ctx);
+    this.hashes = [hashPsi(this.psi)];
+  }
+
+  play()                  {
+    this.playingState = this.ctx.trace.length < this.maxTicks;
+    return this.snapshot();
+  }
+
+  pause()                  {
+    this.playingState = false;
+    return this.snapshot();
+  }
+
+  togglePlaying()                  {
+    this.playingState = !this.playingState && this.ctx.trace.length < this.maxTicks;
+    return this.snapshot();
+  }
+
+  /** Advance one tick only while the session is playing. */
+  tick()                     {
+    if (!this.playingState) return null;
+    if (this.ctx.trace.length >= this.maxTicks) {
+      this.playingState = false;
+      return null;
+    }
+    return this.step();
+  }
+
+  /** Advance exactly one engine tick, even when paused. */
+  step()              {
+    if (this.ctx.trace.length >= this.maxTicks) {
+      this.playingState = false;
+      throw new Error(`Session reached its ${this.maxTicks}-tick safety limit; export or reset before continuing.`);
+    }
+    const pulse = this.pulseQueued;
+    const stimulus           = pulse ? "pulse" : this.persistentFlux;
+
+    this.ctx.config.stimulus = stimulus;
+    let output                           ;
+    try {
+      output = xiStep(this.psi, this.ctx);
+    } finally {
+      // Pulse is a session-level one-shot schedule, never a persistent engine
+      // configuration. Restoration also occurs if xiStep unexpectedly throws.
+      this.ctx.config.stimulus = this.persistentFlux;
+    }
+
+    this.psi = output.psi_next;
+    if (pulse) {
+      this.pulseQueued = false;
+      this.pulseSteps.push(output.frame.step);
+    }
+
+    const psiHash = hashPsi(this.psi);
+    this.hashes.push(psiHash);
+    this.stimulusSchedule.push(stimulus);
+    this.eventCounts.push(output.events.length);
+    this.totalEvents += output.events.length;
+    this.retainedEvents.push(...output.events.map(cloneEvent));
+    if (this.retainedEvents.length > this.eventHistoryLimit) {
+      this.retainedEvents.splice(0, this.retainedEvents.length - this.eventHistoryLimit);
+    }
+    if (this.ctx.trace.length >= this.maxTicks) this.playingState = false;
+
+    return {
+      stimulus,
+      pulse,
+      psi: clonePsi(this.psi),
+      psiHash,
+      frame: cloneFrame(output.frame),
+      events: output.events.map(cloneEvent),
+    };
+  }
+
+  stepMany(count        )                {
+    if (!Number.isFinite(count) || !Number.isInteger(count) || count < 0) {
+      throw new Error(`step count must be an integer >= 0, got ${count}`);
+    }
+    const remaining = this.maxTicks - this.ctx.trace.length;
+    if (count > remaining) {
+      throw new Error(`step count ${count} exceeds the ${remaining} ticks remaining in this session`);
+    }
+    return Array.from({ length: count }, () => this.step());
+  }
+
+  /** Coalesce clicks until the next actual tick, then apply pulse for one tick. */
+  queuePulse()                  {
+    if (this.ctx.trace.length >= this.maxTicks) {
+      throw new Error(`Session reached its ${this.maxTicks}-tick safety limit; reset before queuing another pulse.`);
+    }
+    this.pulseQueued = true;
+    return this.snapshot();
+  }
+
+  setFluxMode(mode                    )                  {
+    assertPersistentStimulus(mode);
+    this.persistentFlux = mode;
+    this.ctx.config.stimulus = mode;
+    return this.snapshot();
+  }
+
+  updateConfig(patch                 )                  {
+    validateLiveConfigPatch(patch);
+    const candidate               = {
+      ...this.ctx.config,
+      ...patch,
+      stimulus: this.persistentFlux,
+      ablations: cloneAblations(this.ctx.config.ablations),
+    };
+    const validated = validateFullConfig(this.seedInput, candidate);
+    const mustRestart = this.ctx.trace.length > 0;
+    this.ctx.config = validated;
+
+    // The export format records one fixed configuration per run. If any tick
+    // has committed, changing that configuration starts a fresh replayable run.
+    return mustRestart ? this.reset() : this.snapshot();
+  }
+
+  setAblations(patch                    )                  {
+    validateAblationPatch(patch);
+    const candidate               = {
+      ...this.ctx.config,
+      stimulus: this.persistentFlux,
+      ablations: { ...this.ctx.config.ablations, ...patch },
+    };
+    const mustRestart = this.ctx.trace.length > 0;
+    this.ctx.config = validateFullConfig(this.seedInput, candidate);
+    return mustRestart ? this.reset() : this.snapshot();
+  }
+
+  /**
+   * Restart from the seed while preserving the current config and flux
+   * mode. Pending pulse and all run-local history are cleared.
+   */
+  reset(options                      = {})                  {
+    const config = cloneConfig(this.ctx.config);
+    const nextSeed = options.seed ?? this.seedInput;
+    assertSeed(nextSeed);
+    this.seedInput = nextSeed;
+    this.playingState = options.playing ?? this.playingState;
+    config.stimulus = this.persistentFlux;
+
+    this.ctx = initCtx(this.runId, this.seedInput, config);
+    this.psi = initPsi(this.psiId, this.ctx.seed, this.ctx.config.D);
+    warmStartSelfModel(this.psi, this.ctx);
+    this.pulseQueued = false;
+    this.retainedEvents = [];
+    this.totalEvents = 0;
+    this.hashes = [hashPsi(this.psi)];
+    this.stimulusSchedule = [];
+    this.eventCounts = [];
+    this.pulseSteps = [];
+    return this.snapshot();
+  }
+
+  snapshot()                  {
+    const latest = this.ctx.trace.at(-1);
+    return {
+      schemaVersion: SESSION_SCHEMA_VERSION,
+      realization: SESSION_REALIZATION,
+      runId: this.runId,
+      psiId: this.psiId,
+      seedInput: this.seedInput,
+      seed: this.ctx.seed,
+      playing: this.playingState,
+      maxTicks: this.maxTicks,
+      pulsePending: this.pulseQueued,
+      persistentStimulus: this.persistentFlux,
+      config: cloneConfig(this.ctx.config),
+      psi: clonePsi(this.psi),
+      psiHash: hashPsi(this.psi),
+      latestFrame: latest ? cloneFrame(latest) : null,
+      recentFrames: this.ctx.trace.slice(-RECENT_FRAME_LIMIT).map(cloneFrame),
+      frameCount: this.ctx.trace.length,
+      pulseCount: this.pulseSteps.length,
+      selfModel: this.ctx.selfModel.slice(),
+      priorGamma: this.ctx.priorGamma.slice(),
+      stateHistory: this.ctx.stateHistory.slice(-EXPORTED_STATE_HISTORY_LIMIT).map((sample) => ({
+        latent: sample.latent.slice(),
+        rho: sample.rho,
+        step: sample.step,
+      })),
+      mesh: this.ctx.mesh.map(cloneMeshNode),
+      eventHistory: {
+        limit: this.eventHistoryLimit,
+        total: this.totalEvents,
+        truncated: this.totalEvents > this.retainedEvents.length,
+        events: this.retainedEvents.map(cloneEvent),
+      },
+    };
+  }
+
+  exportData()                {
+    return {
+      ...this.snapshot(),
+      claimBoundary: SESSION_CLAIM_BOUNDARY,
+      provenance: { ...SESSION_PROVENANCE },
+      frames: this.ctx.trace.map(cloneFrame),
+      hashes: this.hashes.slice(),
+      stimulusSchedule: this.stimulusSchedule.slice(),
+      eventCounts: this.eventCounts.slice(),
+      pulseSteps: this.pulseSteps.slice(),
+    };
+  }
+}
+
+function createSession(options                 = {})                {
+  return new QosmosSession(options);
+}
+
+// Restore native v1 recordings from their inputs. No imported state, memory or
+// telemetry is installed in the engine. Only a fully matched replay is returned.
+function restoreSession(data) {
+  const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const fail = message => { throw new Error(message); };
+  const sameKeys = (value, model) => object(value)
+    && Object.keys(value).length === Object.keys(model).length
+    && Object.keys(model).every(key => Object.hasOwn(value, key));
+
+  // Walk the bounded reference shape, never an arbitrary input subtree. Order
+  // matters for arrays. Sorting an object's keys must not change its meaning.
+  function match(got, expected, path) {
+    if (typeof expected === 'number' && !Number.isFinite(expected)) {
+      fail('The replay produced a non-finite number at ' + path + '.');
+    }
+    if (got === expected) return;
+    if (Array.isArray(expected)) {
+      if (Array.isArray(got) && got.length === expected.length) {
+        expected.forEach((v, i) => match(got[i], v, path + '[' + i + ']'));
+        return;
+      }
+    } else if (object(expected) && sameKeys(got, expected)) {
+      for (const key of Object.keys(expected)) match(got[key], expected[key], path + '.' + key);
+      return;
+    }
+    fail('R¹² replay mismatch at ' + path + '. Check the original file and browser version.');
+  }
+
+  if (!object(data) || data.schemaVersion !== SESSION_SCHEMA_VERSION) {
+    fail('Choose an R¹² simulator session (qoft-simulator-session/v1). Open meter recordings and audits in BlackBox.');
+  }
+  match(data.realization, SESSION_REALIZATION, 'realization');
+  match(data.claimBoundary, SESSION_CLAIM_BOUNDARY, 'claimBoundary');
+  match(data.provenance, SESSION_PROVENANCE, 'provenance');
+
+  const { runId, psiId, seedInput, config, eventHistory, maxTicks, frameCount, stimulusSchedule } = data;
+  if (typeof runId !== 'string' || typeof psiId !== 'string'
+      || !(typeof seedInput === 'string' || Number.isFinite(seedInput))) {
+    fail('Invalid R¹² session identifiers or seed.');
+  }
+  if (!Number.isInteger(maxTicks) || maxTicks < 1 || maxTicks > 16384
+      || !Number.isInteger(frameCount) || frameCount < 0 || frameCount > maxTicks
+      || !object(eventHistory) || !Number.isSafeInteger(eventHistory.limit) || eventHistory.limit < 1
+      || typeof data.playing !== 'boolean' || typeof data.pulsePending !== 'boolean'
+      || (frameCount === maxTicks && (data.playing || data.pulsePending))) {
+    fail('Invalid R¹² tick limit, event limit or playback flags.');
+  }
+  for (const field of ['frames', 'stimulusSchedule', 'eventCounts', 'hashes']) {
+    if (!Array.isArray(data[field]) || data[field].length !== frameCount + (field === 'hashes' ? 1 : 0)) {
+      fail('Wrong number of entries in ' + field + '.');
+    }
+  }
+  if (!sameKeys(config, DEFAULT_CONFIG) || !sameKeys(config.ablations, DEFAULT_CONFIG.ablations)
+      || !Object.values(config.ablations).every(v => typeof v === 'boolean')
+      || !Object.keys(DEFAULT_CONFIG).every(k => typeof DEFAULT_CONFIG[k] !== 'number' || Number.isFinite(config[k]))
+      || config.stimulus !== data.persistentStimulus || !PERSISTENT_STIMULI.includes(config.stimulus)
+      || !stimulusSchedule.every(s => s === 'pulse' || PERSISTENT_STIMULI.includes(s))) {
+    fail('Invalid R¹² configuration or stimulus schedule.');
+  }
+
+  // The format records the final mode. For the starting view use the first
+  // observable persistent input, falling back to the final mode for pulse-only runs.
+  let mode = stimulusSchedule.find(s => s !== 'pulse') ?? config.stimulus;
+  const session = createSession({
+    runId, psiId, seed: seedInput, maxTicks, eventHistoryLimit: eventHistory.limit,
+    config: { ...config, stimulus: mode }
+  });
+  const initial = session.snapshot();
+  match(data.seed, initial.seed, 'seed');
+  match(data.hashes[0], initial.psiHash, 'hashes[0]');
+  const steps = [];
+  for (const [i, stimulus] of stimulusSchedule.entries()) {
+    if (stimulus === 'pulse') session.queuePulse();
+    else if (stimulus !== mode) {
+      session.setFluxMode(stimulus);
+      mode = stimulus;
+    }
+    const step = session.step();
+    match(data.hashes[i + 1], step.psiHash, 'hashes[' + (i + 1) + ']');
+    match(data.frames[i], step.frame, 'frames[' + i + ']');
+    match(data.eventCounts[i], step.events.length, 'eventCounts[' + i + ']');
+    steps.push(step);
+  }
+
+  if (mode !== config.stimulus) session.setFluxMode(config.stimulus);
+  if (data.pulsePending) session.queuePulse();
+  if (data.playing) session.play();
+  // Compare the whole export as well, including histories, mesh and terminal
+  // settings. Pause only after checking the original playback flag.
+  match(data, session.exportData(), 'session');
+  session.pause();
+  return { session, steps, initial };
+}
+
+
+// Re-run the recorded stimulus schedule, changing only memory reads after cut.
+// Do not mutate the saved configuration or reinstall serialized state.
+function compareRun(d,cut){
+ const ctx=initCtx(d.runId,d.seedInput,d.config)
+ let state=initPsi(d.psiId,ctx.seed,ctx.config.D)
+ warmStartSelfModel(state,ctx)
+ return d.stimulusSchedule.map((stimulus,i)=>{
+  ctx.config.stimulus=stimulus
+  if(i>cut)ctx.config.ablations.memory=false
+  const hit=!!recall(state,ctx), result=xiStep(state,ctx)
+  state=result.psi_next
+  if(i<=cut && hashPsi(state)!==d.hashes[i+1])throw Error('Shared history differs at step '+i+'.')
+  return {frame:result.frame,latent:state.latent,hit}
+ })
+}
+function open(d){
+ const {steps}=restoreSession(d)
+ if(!steps.length)throw Error('This R¹² session has no steps yet. Advance the simulator, then export again.')
+ return steps
+}
+return {open,compareRun,accepts:d=>d?.schemaVersion===SESSION_SCHEMA_VERSION}
+})()
+
+// Only the lossless AI Meter trace carries original rows. Validate those
+// rows with the same token replay checks used for a direct Meter recording.
+function readMeter(d){
+ if(d?.schema==='blackbox.trace.v1' && d.params?.meter){
+  const {session,run}=d.params.meter
+  if(!session || !run || !Array.isArray(d.ticks) || !d.ticks.length || d.ticks.length>256)throw Error('Incomplete Meter trace. Open the original Meter JSON.')
+  const rows=d.ticks.map((t,i)=>{
+   if(t?.t!==i || typeof t.detail?.recordedRow!=='string')throw Error('Missing recorded row at step '+i+'.')
+   const r=JSON.parse(t.detail.recordedRow)
+   if(!r?.frame || r.frame.step!==i || r.token!==t.detail.token || r.logp!==t.detail.logp || !Array.isArray(t.latent) || t.latent.length!==12 || !t.latent.every((x,j)=>x===r.latent?.[j]) || r.frame.rho!==t.rho || r.frame.stable!==t.stable || r.frame.reflexConf!==t.detail.P_Conf)throw Error('Inconsistent Meter trace at step '+i+'.')
+   return r
+  })
+  d={...session,runs:[{...run,rows}]}
+ }
+ if(d?.engine!=='R12 external token adapter v1'||d.seed!==120202||typeof d.model!=='string'||!Array.isArray(d.runs)||d.runs.length>2||!d.runs.every(r=>Array.isArray(r?.rows)&&r.rows.length<=256)||!d.runs.some(r=>r.rows.length))throw Error('Choose a simulator export (qosmos-r12), Meter recording (R12-local) or saved BlackBox-Meter trace. Open audits and other traces in BlackBox.')
+ return d
+}
+
 /**
  * QOSMOS workbench v1 engine — INSTANTIATION, not canon law.
  * Closed operator set only. ⊕ and ∇Φ formulas are labeled proxies.
@@ -614,6 +1703,25 @@ function syntheticMeter(){
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length
 let rows,on,off,K
+let simulation=null
+function simulateNative(d,after){
+ return NativeR12.compareRun(d,after).map(({frame:f,hit,latent})=>
+  ({rho:f.rho,reflexConf:f.reflexConf,stable:+f.stable,collapse:+f.collapseTriggered,hit:+hit,latent}))
+}
+function loadSimulation(d){
+ const steps=NativeR12.open(d)
+ if(steps.length<2)throw Error('Recall comparison needs at least two steps. Open this session in AI Meter to view it.')
+ if(!d.config.ablations.memory)throw Error('Recall is already off. Open this run in AI Meter, or export a baseline with recall on for comparison.')
+ const baseline=simulateNative(d,Infinity)
+ simulation=d;rows=steps;on=baseline
+ showComparison('R¹² simulation · seed '+String(d.seedInput).slice(0,64))
+}
+function showComparison(name){
+ const n=rows.length
+ txt('error','');txt('source',name+' · '+n+' steps · baseline verified')
+ $('cut').max=n-2;$('cut').value=n>=120?118:Math.min(12,n-2);$('target').disabled=n<120;update()
+}
+
 function simulate(a,cut){
  const c=initCtx('local',120202);let p=initPsi('token',c.seed);warmStartSelfModel(p,c)
  return a.map((r,i)=>{
@@ -629,9 +1737,8 @@ function load(a,name){
  let baseline=simulate(a,Infinity)
  const close=(x,y)=>Number.isFinite(y)&&Math.abs(x-y)<=1e-9
  if(!a.every((r,i)=>{let b=baseline[i];return close(b.rho,r.frame.rho)&&close(b.reflexConf,r.frame.reflexConf)&&b.stable===+r.frame.stable&&b.collapse===+r.frame.collapseTriggered&&b.latent.every((x,j)=>close(x,r.latent[j]))}))throw Error('Baseline mismatch. The previous comparison is still displayed.')
- rows=a;on=baseline
- txt('error','');txt('source',name+' · '+a.length+' steps · baseline verified')
- $('cut').max=a.length-2;$('cut').value=a.length>=120?118:Math.min(12,a.length-2);$('target').disabled=a.length<120;update()
+ simulation=null;rows=a;on=baseline
+ showComparison(name)
 }
 function plot(k){
  let vals=[...on,...off].map(z=>z[k]),mn=Math.min(...vals),mx=Math.max(...vals)
@@ -644,9 +1751,9 @@ function plot(k){
  $(k).innerHTML=s+'</svg>'
 }
 function update(){
- K=+$('cut').value;off=simulate(rows,K);txt('at',K)
+ K=+$('cut').value;off=simulation?simulateNative(simulation,K):simulate(rows,K);txt('at',K)
  let n=on.length-K-1
- txt('warning',on.length<120?'Comparing after step 118 needs at least 120 tokens. Choose an earlier step.':K===118?'Recall switches off at step 119.':'Recall switches off at step '+(K+1)+'.')
+ txt('warning',on.length<120?'Comparing after step 118 needs at least 120 steps. Choose an earlier step.':K===118?'Recall switches off at step 119.':'Recall switches off at step '+(K+1)+'.')
  txt('window','Steps '+(K+1)+'–'+(on.length-1)+' · '+n+' paired observations')
  $('stats').innerHTML=[['rho','Mean coherence'],['reflexConf','Mean P_Conf'],['stable','Stable steps'],['collapse','Collapses'],['hit','Steps with recall']].map(([k,label],j)=>{
   let [a,b]=[on,off].map(s=>{let v=s.slice(K+1).map(r=>r[k]);return j<2?mean(v):v.reduce((t,x)=>t+x,0)})
@@ -661,11 +1768,13 @@ $('cut').oninput=update;$('target').onclick=()=>{$('cut').value=118;update()}
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
  try{
- if(f.size>33554432)throw Error('Choose a smaller Meter JSON.')
- let d=JSON.parse(await f.text()),r=d.runs?.[0]
- if(d.engine!=='R12 external token adapter v1'||d.seed!==120202||!r||!Array.isArray(d.runs)||d.runs.length!==1||typeof d.model!=='string')throw Error('Use Save Meter JSON for a single completion.')
+ if(f.size>33554432)throw Error('Choose a JSON file no larger than 32 MiB.')
+ const raw=JSON.parse((await f.text()).replace(/^\uFEFF/,''))
+ if(NativeR12.accepts(raw))return loadSimulation(raw)
+ const d=readMeter(raw),r=d.runs[0]
+ if(d.runs.length!==1)throw Error('Choose one run in AI Meter and save its BlackBox trace to compare it here.')
  load(r.rows,String(d.model)+' · '+String(r.mode)+(d.complete?'':' · partial'))
- }catch(err){txt('error','File rejected. The previous comparison remains visible. '+err.message)}finally{e.target.value=''}
+ }catch(err){txt('error','File rejected. The previous comparison remains visible. '+(err instanceof SyntaxError?'Invalid JSON. Export the file again.':err.message))}finally{e.target.value=''}
 }
 $('open').onclick=()=>$('file').click()
 $('reset').onclick=()=>load(syntheticMeter().runs[0].rows,'Synthetic demo')
