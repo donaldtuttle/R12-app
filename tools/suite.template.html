@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+@@STAMP@@
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src @@SCRIPT_HASHES@@; frame-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<title>R¹² Suite</title>
+<style>
+:root{color-scheme:dark;background:#07080a;color:#aeead9;font:16px/1.6 system-ui,sans-serif}
+body{margin:0;overflow:hidden}#hint{padding:5vw;max-width:38em}
+iframe{display:block;width:100%;height:100vh;height:100dvh;border:0}
+iframe[hidden]{display:none}
+</style></head><body>
+<div id="hint"><strong>R¹² Suite</strong><p>Open this file in a browser with JavaScript enabled to run the simulator, BlackBox and AI Meter locally.</p></div>
+<script type="application/json" id="views">@@VIEWS@@</script>
+<script>
+(() => {
+  'use strict';
+  const apps = JSON.parse(document.getElementById('views').textContent);
+  const views = new Map();
+  const paths = new Map(Object.entries(apps).map(([key, app]) => [app.path, key]));
+  const pages = 'https://donaldtuttle.github.io/';
+  const routes = new Map([
+    [pages + 'R12-app/', 'simulator'],
+    [pages + 'BlackBox-app/', 'blackbox'],
+    [pages + 'AI-Meter-app/', 'meter'],
+    [pages + 'AI-Meter-app/recall.html', 'recall'],
+    [pages + 'R12-app/meter/', 'meter'],
+    [pages + 'R12-app/meter/recall.html', 'recall']
+  ]);
+  let pending = null;
+  const fallback = 'This browser could not open the recording directly. Export the JSON, then choose Load in BlackBox.';
+
+  function inspect(frame, event) {
+    if (frame.hidden || pending || event.target !== frame.contentDocument) return;
+    const {name, json} = event.detail || {};
+    if (typeof name !== 'string' || !name.endsWith('.json') || typeof json !== 'string') return;
+    const prior = views.get('blackbox');
+    if (prior && !confirm('Replace the open BlackBox session? Unsaved changes in BlackBox will be lost. Cancel to keep the existing session.')) return;
+    try {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([json], name, {type: 'application/json'}));
+      if (transfer.files.length !== 1) throw Error();
+      pending = transfer;
+    } catch {
+      alert(fallback);
+      return;
+    }
+    // BlackBox only mounts its file picker in native mode. Reopen it after consent.
+    if (prior) {
+      views.delete('blackbox');
+      prior.remove();
+    }
+    location.hash = 'blackbox';
+  }
+
+  function deliver(frame) {
+    const transfer = pending;
+    pending = null;
+    const doc = frame.contentDocument;
+    // Wait for the original React file picker, using its normal import path.
+    const observer = new MutationObserver(attempt);
+    const timeout = setTimeout(() => {observer.disconnect(); alert(fallback)}, 5000);
+    function attempt() {
+      const input = doc.querySelector('#root input[type=file]');
+      if (!input) return;
+      observer.disconnect();
+      clearTimeout(timeout);
+      try {
+        input.files = transfer.files;
+        input.dispatchEvent(new frame.contentWindow.Event('change', {bubbles:true}));
+      } catch {
+        alert(fallback);
+      }
+    }
+    observer.observe(doc, {childList:true, subtree:true});
+    attempt();
+  }
+
+  // Keep the source documents intact. Only the mounted view needs suite wording.
+  function adaptView(doc, key) {
+    for (const link of doc.querySelectorAll('footer a[href]')) {
+      if (link.href === pages + 'R12-app/suite.html' ||
+          link.href === pages + 'R12-app/suite.html#meter') link.remove();
+    }
+    if (key === 'simulator') {
+      const button = doc.getElementById('inspectBB');
+      if (button) button.title = 'Open the full session in this local copy of BlackBox';
+      for (const label of doc.querySelectorAll('#manual p > strong:first-child')) {
+        if (label.textContent === 'Inspect in BlackBox' && label.previousSibling?.nodeValue === 'Choose ') {
+          label.previousSibling.nodeValue = 'In the all-in-one suite, choose ';
+        }
+      }
+    } else {
+      for (const p of doc.querySelectorAll('footer p')) {
+        const text = p.firstChild;
+        if (text?.nodeType !== Node.TEXT_NODE) continue;
+        text.data = text.data
+          .replace('To compare averages, open Recall comparison and load the same JSON. ',
+                   'To compare averages with recall on and off, open Recall comparison and load the same JSON.')
+          .replace('Inspect in BlackBox opens the baseline locally.',
+                   'Navigation preserves each view. Inspect in BlackBox copies the selected baseline into that view.');
+      }
+    }
+  }
+
+  function activateLinks(frame, path) {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    if (frame.id === 'blackbox') {
+      doc.addEventListener('suite-r12', event => {
+        event.preventDefault();
+        if (frame.hidden || typeof event.detail !== 'string') return;
+        const existing = views.get('simulator');
+        if (existing && !confirm('Replace the simulator view with this BlackBox experiment? Save any unsaved simulator work first.')) return;
+        const payload = event.detail;
+        location.hash = 'simulator';
+        show();
+        const sim = views.get('simulator');
+        const receive = () => sim.contentDocument.dispatchEvent(
+          new sim.contentWindow.CustomEvent('open-r12', {detail:payload,cancelable:true}));
+        if (sim.contentDocument?.documentElement?.dataset.acceptR12 === '1') receive();
+        else sim.addEventListener('load', receive, {once:true});
+      });
+    }
+    if (frame.id === 'blackbox' && pending) deliver(frame);
+    if (frame.id === 'simulator' || frame.id === 'meter') {
+      adaptView(doc, frame.id);
+      // On Pages, intercept before the standalone inspector's bubble listener.
+      // Even a cancelled handoff must stay local to this suite.
+      doc.addEventListener('suite-inspect', event => {
+        event.stopImmediatePropagation();
+        inspect(frame, event);
+      }, true);
+      doc.getElementById('blackboxPanel')?.remove();
+      const button = doc.getElementById('inspectBB');
+      if (button && typeof DataTransfer === 'function' && typeof File === 'function') {
+        button.hidden = false;
+      }
+    }
+    // WebKit checks a download in srcdoc against frame-src. Initiate only
+    // local file downloads from the top document, preserving the user click.
+    doc.addEventListener('click', event => {
+      const link = event.target.closest?.('a[download]');
+      if (!link || frame.hidden || event.defaultPrevented || link.protocol !== 'blob:') return;
+      event.preventDefault();
+      const download = document.createElement('a');
+      download.href = link.href;
+      download.download = link.download;
+      download.hidden = true;
+      document.body.append(download);
+      try { download.click(); } finally { download.remove(); }
+    }, true);
+    // Resolve paths against a synthetic base only. No host lookups or file reads.
+    const base = 'file:///' + path;
+    for (const link of doc.querySelectorAll('a[href]:not([download])')) {
+      const ref = link.getAttribute('href');
+      let target = routes.get(ref);
+      if (!target && ref && !/^(?:[a-z]+:|[\\/#?])|[?#]/i.test(ref)) {
+        target = paths.get(new URL(ref, base).pathname.slice(1));
+      }
+      if (!target) continue;
+      // Actual links also work with keyboard activation and "open in new tab".
+      const dest = new URL(location.href);
+      dest.hash = target;
+      link.href = dest.href;
+      link.target = '_top';
+      link.dataset.suite = target;
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        location.hash = target;
+      });
+    }
+  }
+
+  function show() {
+    const requested = location.hash.slice(1);
+    const key = Object.hasOwn(apps, requested) ? requested : 'simulator';
+    const app = apps[key];
+    document.title = app.title + ' · R¹² Suite';
+    for (const [id, frame] of views) {
+      if (id !== key && !frame.hidden && (id === 'meter' || id === 'blackbox')) {
+        const doc = frame.contentDocument;
+        if (id === 'blackbox') {
+          // Pause the active player and disconnect any watched folder.
+          doc?.dispatchEvent(new frame.contentWindow.Event('suite-hide'));
+        } else {
+          const play = doc?.getElementById('play');
+          if (play?.textContent.trim().toLowerCase() === 'pause') play.click();
+        }
+      }
+      frame.hidden = id !== key;
+    }
+    if (!views.has(key)) {
+      const frame = document.createElement('iframe');
+      frame.id = frame.name = key;
+      frame.title = app.title;
+      frame.referrerPolicy = 'no-referrer';
+      frame.addEventListener('load', () => {
+        activateLinks(frame, app.path);
+        if (!frame.hidden) frame.contentWindow.focus();
+      });
+      frame.srcdoc = app.html;
+      views.set(key, frame);
+      document.body.appendChild(frame);
+      if (key !== 'blackbox') delete app.html;
+    } else {
+      views.get(key).contentWindow.focus();
+    }
+  }
+  document.getElementById('views').remove();
+  document.getElementById('hint').remove();
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body></html>

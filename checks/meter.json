@@ -1,0 +1,14 @@
+{
+  "source": "AI Meter synthetic demo v1",
+  "observerSeeds": [0, 255],
+  "recallOffAfterStep": 118,
+  "window": [119, 159],
+  "nSeeds": 256,
+  "pairedStepsPerSeed": 41,
+  "metric": "coherence",
+  "direction": "off minus on",
+  "meanDelta6": "-0.045182",
+  "negative": 256,
+  "bootstrapSeed": 20261220,
+  "resamples": 10000
+}
