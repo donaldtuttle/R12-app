@@ -6,7 +6,7 @@ const fixture = require('./meter.json')
 const [, , suitePath, ...targets] = process.argv
 const source = fs.readFileSync(suitePath,'utf8')
 const views = JSON.parse(source.match(/id="views">(.*?)<\/script>/s)[1])
-const pageCode = views.recall.html
+const pageCode = views.recall.html.split('</script>')[0] // Original observer, independent of the later Batch module.
 const start = pageCode.lastIndexOf(' * QOSMOS workbench v1 engine')
 const stop = pageCode.indexOf('const $=id=>document.getElementById',start)
 assert(start > 0 && stop > start)
