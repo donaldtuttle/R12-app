@@ -1,6 +1,8 @@
 # AI Meter
 
-**[Open AI Meter](https://donaldtuttle.github.io/R12-app/meter/)** · [Open all three apps](https://donaldtuttle.github.io/R12-app/suite.html)
+AI Meter now has a [standalone public repository](https://github.com/donaldtuttle/AI-Meter-app). This legacy location and the single-file suite remain supported.
+
+**[Open AI Meter](https://donaldtuttle.github.io/AI-Meter-app/)** · [Open all three apps](https://donaldtuttle.github.io/R12-app/suite.html)
 
 **[Download R12 Live Recorder for Windows](https://github.com/donaldtuttle/R12-app/raw/refs/heads/main/downloads/R12-Live-Recorder-2.1-Windows.zip)** · [Setup and first experiment](https://github.com/donaldtuttle/R12-app/tree/main/recorder#readme)
 
@@ -21,9 +23,9 @@ Can the words stay exactly the same while the charts change? Turning off memory 
 3. Press **Play**. Compare the solid lines with the dashed ones. The simulation states first differ at **step 119**.
 4. Choose **Clear comparison**. The dashed lines disappear. The words stay the same.
 
-[Open Recall comparison](https://donaldtuttle.github.io/R12-app/meter/recall.html) to compare averages over the remaining steps.
+[Open Recall comparison](https://donaldtuttle.github.io/AI-Meter-app/recall.html) to compare averages over the remaining steps.
 
-**Explore the guides** · [R¹² Simulator](https://github.com/donaldtuttle/R12-app#readme) · [BlackBox](https://github.com/donaldtuttle/BlackBox-app#readme) · [AI Meter](https://github.com/donaldtuttle/R12-app/tree/main/meter#readme)
+**Explore the guides** · [R¹² Simulator](https://github.com/donaldtuttle/R12-app#readme) · [BlackBox](https://github.com/donaldtuttle/BlackBox-app#readme) · [AI Meter](https://github.com/donaldtuttle/AI-Meter-app#readme)
 
 ## Reading the charts
 
