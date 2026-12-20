@@ -10,6 +10,9 @@ const path = require('node:path');
 const playwright = require('playwright');
 const demo = require('./meter.json');
 const origin = 'http://127.0.0.1';
+const alternatives = ['selfavg', 'echo', 'random', 'least', 'const', 'negate'];
+const arms = ['recall', 'off', ...alternatives];
+const measures = ['coherence', 'prediction'];
 
 async function isolate(context, suite, lab, errors) {
   context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
@@ -68,52 +71,129 @@ function checkPrivacy(obj) {
   }
 }
 
+async function checkControls(ui, manifest) {
+  const { controls, controlAudit, seeds, summary } = manifest;
+  assert.deepEqual(Object.keys(controls).sort(), [...arms].sort(), 'Expected all eight arms');
+  const panel = ui('control-results');
+  await panel.waitFor();
+  const rows = await panel.locator('tr[data-control]:visible').evaluateAll(elements => elements.map(row => ({
+    key: row.dataset.control,
+    mean: row.querySelector('.control-mean').textContent.trim(),
+    negative: row.querySelector('.control-negative').textContent.trim(),
+    prediction: row.querySelector('.control-error').textContent.trim(),
+    intervals: Array.from(row.querySelectorAll('.control-ci'), el => el.textContent.trim()),
+  })));
+  assert.deepEqual(rows.map(r => r.key).sort(), [...arms].sort(), 'Displayed arms');
+  for (const row of rows) {
+    const arm = controls[row.key];
+    for (const metric of measures) {
+      const s = arm[metric];
+      assert.equal(s.n, seeds.length);
+      assert(Number.isFinite(s.mean));
+      assert(Number.isInteger(s.negative) && s.negative >= 0 && s.negative <= s.n);
+      assert.equal(s.ci.length, 2);
+      assert(s.ci.every(Number.isFinite) && s.ci[0] <= s.ci[1], 'Invalid interval');
+      if (row.key === 'recall') {
+        assert.equal(s.mean, 0, 'Recall ON minus itself');
+        assert.equal(s.negative, 0);
+        assert.deepEqual(s.ci, [0, 0]);
+      }
+      if (row.key === 'off') assert.deepEqual(s, summary[metric], 'OFF must match the main comparison');
+    }
+    assert.equal(row.mean, arm.coherence.mean.toFixed(6), row.key + ' displayed coherence');
+    assert.equal(row.negative, String(arm.coherence.negative), row.key + ' displayed negative seeds');
+    assert.equal(row.prediction, arm.prediction.mean.toFixed(6), row.key + ' displayed prediction');
+    assert.deepEqual(row.intervals, measures.map(metric =>
+      '[' + arm[metric].ci.map(value => value !== 0 && Math.abs(value) < 1e-6
+        ? value.toExponential(3) : value.toFixed(6)).join(', ') + ']'), row.key + ' displayed intervals');
+  }
+  if (manifest.source.type === 'demo') {
+    const steps = demo.pairedStepsPerSeed * demo.nSeeds;
+    assert.equal(controlAudit.active, steps);
+    assert.equal(controlAudit.matched, alternatives.length * steps);
+  }
+  assert(Number.isFinite(controlAudit.maxNormError) &&
+    controlAudit.maxNormError >= 0 && controlAudit.maxNormError <= 1e-14, 'Control norm mismatch');
+}
+
 function checkExports(manifest, csv) {
   assert.equal(manifest.schemaVersion, 'research-batch/v1');
   assert.equal(manifest.rowsSha256, createHash('sha256').update(csv).digest('hex'), 'CSV checksum');
-  assert.equal(manifest.source.type, 'demo');
-  assert.equal(manifest.source.kind, 'meter');
   assert.equal(manifest.source.steps, 160);
   assert.equal(manifest.plan.primary, demo.metric);
   assert.equal(manifest.plan.intervention, 'recall');
-  assert.equal(manifest.plan.k, demo.recallOffAfterStep);
-  assert.deepEqual([manifest.plan.a, manifest.plan.b], demo.window);
   assert.equal(manifest.bootstrap.resamples, demo.resamples);
   assert.equal(manifest.bootstrap.seed, demo.bootstrapSeed);
   assert.deepEqual(manifest.excluded, []);
-  const seeds = Array.from({ length: demo.nSeeds }, (_, i) => i + demo.observerSeeds[0]);
-  assert.deepEqual(manifest.seeds, seeds);
+  const { seeds, plan, controls, controlAudit } = manifest;
+  const isDemo = manifest.source.type === 'demo';
+  if (isDemo) {
+    assert.equal(manifest.source.kind, 'meter');
+    assert.equal(plan.k, demo.recallOffAfterStep);
+    assert.deepEqual([plan.a, plan.b], demo.window);
+    assert.deepEqual(seeds, Array.from({ length: demo.nSeeds }, (_, i) => i + demo.observerSeeds[0]));
+  }
   checkPrivacy(manifest);
   const text = csv.toString('utf8');
   const sentinel = /Artificial example for local playback| (amber|indigo|jade|coral|violet)\b|-2\.99573227355/i;
   assert(!sentinel.test(text) && !sentinel.test(JSON.stringify(manifest)), 'Raw demo data exported');
   const [header, ...lines] = text.trim().split(/\r?\n/);
   const fields = header.split(',');
-  const metrics = ['coherence','confidence','update','drift','entropy','events','distance'];
+  const metrics = ['coherence','confidence','update','drift','entropy','events','distance','prediction'];
+  const details = ['coherence','prediction','deltaCoherence','deltaPrediction','hash'];
   const columns = ['seed','status','verified','baselineHash','interventionHash','baselineEvents',
     'interventionEvents', ...metrics.flatMap(k => ['baseline_' + k,'intervention_' + k,'delta_' + k]),
-    'deltaEvents','pairedSteps','reason'];
+    'deltaEvents','pairedSteps','reason','matched','active','maxNormError',
+    ...alternatives.flatMap(arm => details.map(k => arm + '_' + k))];
   assert.deepEqual(fields.slice().sort(), columns.sort(), 'Unexpected CSV columns');
-  assert.equal(lines.length, demo.nSeeds);
-  let sum = 0;
+  assert.equal(lines.length, seeds.length);
+  const deltas = Object.fromEntries(arms.map(key => [key, { coherence: [], prediction: [] }]));
+  const audit = { matched: 0, active: 0, maxNormError: 0 };
   for (const [i, line] of lines.entries()) {
     const cells = line.split(',');
     assert.equal(cells.length, fields.length);
     const value = key => cells[fields.indexOf(key)];
     assert.equal(value('seed'), String(seeds[i]));
     for (const key of fields) {
-      if (key.endsWith('Hash')) assert(/^[0-9a-f]{8}$/.test(value(key)));
+      if (key.endsWith('Hash') || key.endsWith('_hash')) assert(/^[0-9a-f]{8}$/.test(value(key)));
       else if (key === 'status') assert.equal(value(key), 'included');
       else if (key === 'verified') assert.equal(value(key), 'false');
       else if (key === 'reason') assert.equal(value(key), '');
-      else if (key === 'pairedSteps') assert.equal(value(key), String(demo.pairedStepsPerSeed));
+      else if (key === 'pairedSteps') assert.equal(value(key), String(plan.b - plan.a + 1));
       else assert(value(key) !== '' && Number.isFinite(Number(value(key))), 'CSV numeric column ' + key);
     }
-    const delta = Number(value('delta_coherence'));
-    assert(delta < 0, 'Nonnegative CSV delta for seed ' + seeds[i]);
-    sum += delta;
+    if (isDemo) {
+      assert(Number(value('delta_coherence')) < 0, 'Nonnegative CSV delta for seed ' + seeds[i]);
+      assert.equal(Number(value('active')), demo.pairedStepsPerSeed);
+      assert.equal(Number(value('matched')), alternatives.length * demo.pairedStepsPerSeed);
+    }
+    audit.active += Number(value('active'));
+    audit.matched += Number(value('matched'));
+    audit.maxNormError = Math.max(audit.maxNormError, Number(value('maxNormError')));
+    for (const metric of measures) {
+      const baseline = Number(value('baseline_' + metric));
+      const suffix = metric === 'coherence' ? 'deltaCoherence' : 'deltaPrediction';
+      for (const arm of arms) {
+        const delta = arm === 'recall' ? 0 :
+          Number(value(arm === 'off' ? 'delta_' + metric : arm + '_' + suffix));
+        const level = arm === 'recall' ? baseline :
+          Number(value((arm === 'off' ? 'intervention' : arm) + '_' + metric));
+        assert(Math.abs(delta - (level - baseline)) <= 1e-12, arm + ' CSV delta vs ON at seed ' + seeds[i]);
+        deltas[arm][metric].push(delta);
+      }
+    }
   }
-  assert.equal((sum / demo.nSeeds).toFixed(6), demo.meanDelta6, 'CSV mean coherence delta');
+  assert.deepEqual(audit, controlAudit, 'CSV control audit');
+  for (const arm of arms) for (const metric of measures) {
+    const values = deltas[arm][metric];
+    const s = controls[arm][metric];
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    assert(Math.abs(mean - s.mean) <= 1e-12, arm + ' CSV mean ' + metric);
+    assert.equal(values.filter(value => value < 0).length, s.negative, arm + ' CSV negative ' + metric);
+    if (isDemo && arm === 'off' && metric === 'coherence') {
+      assert.equal(mean.toFixed(6), demo.meanDelta6, 'CSV mean coherence delta');
+    }
+  }
 }
 
 async function recall(context, prior) {
@@ -147,14 +227,18 @@ async function recall(context, prior) {
   if (prior) assert.equal(await ui('matched').textContent(), 'Results match the manifest.');
   const bytes = await download(page, ui('json'), '.json');
   const manifest = JSON.parse(bytes);
+  assert.equal(manifest.source.type, 'demo');
   const summary = manifest.summary.coherence;
   assert.equal(summary.mean.toFixed(6), demo.meanDelta6, 'Demo mean coherence delta');
   assert.equal(summary.n, demo.nSeeds);
   assert.equal(summary.negative, demo.negative);
   const csv = await download(page, ui('csv'), '.csv');
   checkExports(manifest, csv);
+  await checkControls(ui, manifest);
   if (prior) {
     assert.deepEqual(manifest.summary, prior.manifest.summary, 'Manifest summary changed');
+    assert.deepEqual(manifest.controls, prior.manifest.controls, 'Control summaries changed');
+    assert.deepEqual(manifest.controlAudit, prior.manifest.controlAudit, 'Control audit changed');
     assert(csv.equals(prior.csv), 'Per-seed CSV changed on rerun');
   }
   console.log('Recall', prior ? 'rerun' : 'demo', summary.n, 'seeds, mean',
@@ -202,6 +286,8 @@ async function runLab(context, fallback) {
   assert.deepEqual(data.seeds, [0, 1, 2]);
   assert.deepEqual(data.excluded, []);
   assert.equal(data.summary.coherence.n, 3);
+  checkExports(data, await download(page, ui('csv'), '.csv'));
+  await checkControls(ui, data);
   assert.equal(data.execution, fallback ? 'main thread' : 'workers');
   assert((await ui('status').textContent()).includes(data.execution), 'Missing execution status');
   assert.equal(await page.locator('#status-tick').textContent(), '0');
@@ -244,6 +330,9 @@ async function main() {
     const native = await runLab(context, false);
     const fallback = await runLab(context, true);
     assert.deepEqual(fallback.summary, native.summary, 'Fallback summary changed');
+    assert.deepEqual(fallback.controls, native.controls, 'Fallback controls changed');
+    assert.deepEqual(fallback.controlAudit, native.controlAudit, 'Fallback audit changed');
+    assert.equal(fallback.rowsSha256, native.rowsSha256, 'Fallback CSV changed');
     await context.close();
     assert.deepEqual(errors, [], 'Unexpected browser errors or requests');
     console.log('Batch integration passed');
