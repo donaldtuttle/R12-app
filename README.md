@@ -22,7 +22,9 @@ The gold marks show when the simulation moves toward one of its preset targets. 
 
 Want to change the input instead? Choose **Inspect in BlackBox** and follow the BlackBox quick start from step 2.
 
-**Explore the guides** · [R¹² Simulator](https://github.com/donaldtuttle/R12-app#readme) · [BlackBox](https://github.com/donaldtuttle/BlackBox-app#readme) · [AI Meter](https://github.com/donaldtuttle/R12-app/tree/main/meter#readme)
+**Explore the guides** · [R¹² Simulator](https://github.com/donaldtuttle/R12-app#readme) · [BlackBox](https://github.com/donaldtuttle/BlackBox-app#readme) · [AI Meter](https://github.com/donaldtuttle/AI-Meter-app#readme)
+
+**[Standalone AI Meter repository](https://github.com/donaldtuttle/AI-Meter-app)** · [Original Meter URL (still supported)](https://donaldtuttle.github.io/R12-app/meter/)
 
 ## Using the apps
 
@@ -30,7 +32,7 @@ Want to change the input instead? Choose **Inspect in BlackBox** and follow the 
 |---|---|---|
 | [R¹² Simulator](https://donaldtuttle.github.io/R12-app/) | Native `qoft-simulator-session/v1` JSON | Change seed, input and mechanisms, queue a pulse, compare recall, or run the session checks |
 | [BlackBox](https://donaldtuttle.github.io/BlackBox-app/) | Native recordings, audits, Meter JSON, and other supported traces | Replay, fork, audit or inspect captured tokens |
-| [AI Meter](https://donaldtuttle.github.io/R12-app/meter/) | Native simulator JSON, R12-local recordings and BlackBox-Meter traces | Replay simulation steps or recorded tokens and compare recall on the same inputs. Use the Windows recorder above for live capture. |
+| [AI Meter](https://donaldtuttle.github.io/AI-Meter-app/) | Native simulator JSON, R12-local recordings and BlackBox-Meter traces | Replay simulation steps or recorded tokens and compare recall on the same inputs. Use the Windows recorder above for live capture. |
 
 **Simulator to AI Meter** — Choose **Export JSON** in the simulator, then **Open JSON** in AI Meter and select the same `qosmos-r12-*.json` file. The replay opens at the last recorded step. Press **Play** to restart or move the slider to an earlier step to try **Disable recall after this step**. The simulator records twelve state values and events. Text and ranked token choices require a Meter recording.
 
