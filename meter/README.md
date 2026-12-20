@@ -2,6 +2,8 @@
 
 **[Open AI Meter](https://donaldtuttle.github.io/R12-app/meter/)** · [Open all three apps](https://donaldtuttle.github.io/R12-app/suite.html)
 
+**[Download R12 Live Recorder for Windows](https://github.com/donaldtuttle/R12-app/raw/refs/heads/main/downloads/R12-Live-Recorder-2.1-Windows.zip)** · [Setup and first experiment](https://github.com/donaldtuttle/R12-app/tree/main/recorder#readme)
+
 ## What it is
 
 AI Meter plays back a recorded AI response one piece of text at a time. Each piece is called a *token*. You can see which token the model picked and how it scored the other options at that step.
@@ -45,4 +47,4 @@ For token recordings, **Save Meter JSON** keeps the recording. **Save BlackBox t
 
 ## Privacy
 
-Playback runs locally and makes no model calls. Capturing a live response requires a separate recorder. Files can include prompts and answers, so keep them private.
+Playback runs locally and makes no model calls. For live capture, start the Windows recorder linked above. Files can include prompts and answers, so keep them private.

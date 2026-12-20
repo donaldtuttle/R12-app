@@ -2,6 +2,8 @@
 
 **[Open R¹² Simulator](https://donaldtuttle.github.io/R12-app/)** · [Open all three apps](https://donaldtuttle.github.io/R12-app/suite.html)
 
+**[Download R12 Live Recorder for Windows](https://github.com/donaldtuttle/R12-app/raw/refs/heads/main/downloads/R12-Live-Recorder-2.1-Windows.zip)** · [Setup and first experiment](https://github.com/donaldtuttle/R12-app/tree/main/recorder#readme)
+
 ## What it is
 
 Imagine twelve sliders that move together. At each step, the simulator takes the current positions, adds a new input and calculates where the sliders move next. The chart shows the history of all twelve values. That’s where the 12 in R¹² comes from.
@@ -28,7 +30,7 @@ Want to change the input instead? Choose **Inspect in BlackBox** and follow the 
 |---|---|---|
 | [R¹² Simulator](https://donaldtuttle.github.io/R12-app/) | Native `qoft-simulator-session/v1` JSON | Change seed, input and mechanisms, queue a pulse, compare recall, or run the session checks |
 | [BlackBox](https://donaldtuttle.github.io/BlackBox-app/) | Native recordings, audits, Meter JSON, and other supported traces | Replay, fork, audit or inspect captured tokens |
-| [AI Meter](https://donaldtuttle.github.io/R12-app/meter/) | Native simulator JSON, R12-local recordings and BlackBox-Meter traces | Replay simulation steps or recorded tokens and compare recall on the same inputs. Live model capture requires a separate local recorder. |
+| [AI Meter](https://donaldtuttle.github.io/R12-app/meter/) | Native simulator JSON, R12-local recordings and BlackBox-Meter traces | Replay simulation steps or recorded tokens and compare recall on the same inputs. Use the Windows recorder above for live capture. |
 
 **Simulator to AI Meter** — Choose **Export JSON** in the simulator, then **Open JSON** in AI Meter and select the same `qosmos-r12-*.json` file. The replay opens at the last recorded step. Press **Play** to restart or move the slider to an earlier step to try **Disable recall after this step**. The simulator records twelve state values and events. Text and ranked token choices require a Meter recording.
 
