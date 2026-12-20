@@ -28,7 +28,7 @@ Want to change the input instead? Choose **Inspect in BlackBox** and follow the 
 
 ## Compare recall against controls
 
-Open **Recall comparison → Batch** in the suite. Choose a primary metric and run the synthetic example. Recall ON and OFF are paired with six controls of matched injection strength. Coherence measures internal alignment and steering. The separate external prediction error measures how closely the incoming state tracks the next raw input before recall is added. [Methods, control results and screenshots](docs/phase-1/README.md) explain why the two can move in opposite directions.
+Open **Recall comparison → Batch** in the suite. Choose a primary metric and run the synthetic example. Recall ON and OFF are paired with six controls of matched injection strength. Coherence measures internal alignment and steering. **Input-tracking error (identity forecast)** measures how closely the entering state matches the raw input before recall is added. Neither score establishes that stored content helps on an independent task. [Methods, control results and screenshots](docs/phase-1/README.md) explain why the two can move in opposite directions.
 
 ## Using the apps
 

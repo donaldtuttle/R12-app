@@ -76,6 +76,14 @@ async function checkControls(ui, manifest) {
   assert.deepEqual(Object.keys(controls).sort(), [...arms].sort(), 'Expected all eight arms');
   const panel = ui('control-results');
   await panel.waitFor();
+  const label = 'Input-tracking error (identity forecast)';
+  assert.equal(await ui('primary').locator('option[value="prediction"]').textContent(), label);
+  assert((await ui('controlGuide').textContent()).includes(label));
+  assert((await ui('metricRows').locator('button[value="prediction"]').textContent()).includes(label));
+  assert.match(await panel.locator('thead').textContent(), /Input tracking/);
+  assert.doesNotMatch(await panel.textContent(), /external|prediction error/i);
+  assert(manifest.prediction.startsWith(label));
+  assert.equal(await ui('resultTitle').innerText(), seeds.length + ' seeds included · 0 excluded');
   const rows = await panel.locator('tr[data-control]:visible').evaluateAll(elements => elements.map(row => ({
     key: row.dataset.control,
     mean: row.querySelector('.control-mean').textContent.trim(),
@@ -102,7 +110,7 @@ async function checkControls(ui, manifest) {
     }
     assert.equal(row.mean, arm.coherence.mean.toFixed(6), row.key + ' displayed coherence');
     assert.equal(row.negative, String(arm.coherence.negative), row.key + ' displayed negative seeds');
-    assert.equal(row.prediction, arm.prediction.mean.toFixed(6), row.key + ' displayed prediction');
+    assert.equal(row.prediction, arm.prediction.mean.toFixed(6), row.key + ' displayed tracking error');
     assert.deepEqual(row.intervals, measures.map(metric =>
       '[' + arm[metric].ci.map(value => value !== 0 && Math.abs(value) < 1e-6
         ? value.toExponential(3) : value.toFixed(6)).join(', ') + ']'), row.key + ' displayed intervals');
