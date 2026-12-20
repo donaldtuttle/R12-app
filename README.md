@@ -1,15 +1,26 @@
 # R¹² Simulator
 
-**[Run the simulator](https://donaldtuttle.github.io/R12-app/)** · [BlackBox](https://donaldtuttle.github.io/BlackBox-app/) · [AI Meter / Live Replay](https://donaldtuttle.github.io/R12-app/meter/) · [All three in one tab](https://donaldtuttle.github.io/R12-app/suite.html)
+**[Open R¹² Simulator](https://donaldtuttle.github.io/R12-app/)** · [Open all three apps](https://donaldtuttle.github.io/R12-app/suite.html)
 
-Explore how twelve numbers change over time. Run the same inputs with memory recall switched on and off, inspect the first difference, then open a recording in BlackBox to try a fork. The browser runs the simulation on your device.
+## What it is
 
-## First experiment
+Imagine twelve sliders that move together. At each step, the simulator takes the current positions, adds a new input and calculates where the sliders move next. The chart shows the history of all twelve values. That’s where the 12 in R¹² comes from.
 
-1. Open **R¹² Simulator**. The initial 96 synthetic steps use seed `0x51e1d` and periodic input. Gold lines mark the three steps where the state moves toward a fixed target.
-2. Select **Compare memory**. In this example the runs first differ at step 13. They use the same seed and inputs. Recall changes from the beginning of the run.
-3. Choose **Inspect in BlackBox** to replay the baseline locally. In **Fork** choose **Fork at step 0** and set the stimulus to **basin**. The first difference in collapse timing is at step 16. Forks are experimental. Save an audit to keep the comparison.
-4. For a token-driven example, open **AI Meter** and choose **Disable recall after this step** at 118. The synthetic text stays fixed. [Recall comparison](https://donaldtuttle.github.io/R12-app/meter/recall.html) shows when the observer states diverge.
+## Why it matters
+
+How soon does memory make a difference? You can run the same experiment twice with the same starting point and inputs. One run can use summaries of earlier steps. The other can’t. You can see exactly when their paths split.
+
+## Quick start
+
+1. Open the simulator. It starts with a 96-step example. Leave the settings as they are.
+2. Turn on **Compare memory**. Look for the first difference at **step 13**.
+3. Move the timeline between steps 12 and 13. The first memory summary is stored at step 12. The next step is the first time it can affect this run.
+
+The gold marks show when the simulation moves toward one of its preset targets. The app calls this a *collapse*. The opening example has three.
+
+Want to change the input instead? Choose **Inspect in BlackBox** and follow the BlackBox quick start from step 2.
+
+**Explore the guides** · [R¹² Simulator](https://github.com/donaldtuttle/R12-app#readme) · [BlackBox](https://github.com/donaldtuttle/BlackBox-app#readme) · [AI Meter](https://github.com/donaldtuttle/R12-app/tree/main/meter#readme)
 
 ## Using the apps
 
