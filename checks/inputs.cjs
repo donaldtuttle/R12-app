@@ -104,6 +104,18 @@ async function open(context) {
       return Object.fromEntries(fields.map((key, i) => [key, parts[i]]));
     });
     assert.deepEqual(rows.map(r => Number(r.seed)), m.seeds);
+    // Count only requested seeds. A separate warning about an out-of-set
+    // source hash must never shrink the displayed sample.
+    const excluded = rows.filter(row => row.status === 'excluded').length;
+    const n = rows.length - excluded;
+    assert(await ui('resultTitle').isVisible());
+    assert.equal(await ui('resultTitle').innerText(),
+      n + (n === 1 ? ' seed' : ' seeds') + ' included · ' + excluded + ' excluded');
+    if (m.controls) {
+      assert(await ui('controlN').isVisible());
+      assert.equal((await ui('controlN').innerText()).toLowerCase(),
+        '8 arms · ' + n + (n === 1 ? ' seed' : ' seeds') + (excluded ? ' · ' + excluded + ' excluded' : ''));
+    }
     return { json, csv, m, rows };
   }
   return { source, select, runIndex, plan, run, text, ui, close: () => page.close() };

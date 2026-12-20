@@ -1,5 +1,7 @@
 name: Research Suite
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,21 +25,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: donaldtuttle/BlackBox-app
-          ref: f947819f422f761e5b8a10bfef9eb30c627dbbb4
+          ref: 29e76f3ff78a5ce9a80f84b59c1a78a50097c3de
           path: BlackBox-app
           persist-credentials: false
       - name: Check out AI-Meter-app
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: donaldtuttle/AI-Meter-app
-          ref: deafa9fc585e41fd14aee934ee4ef82c6ee52c9e
+          ref: 71831e1eaa9291ef5c7aded90c450fc32abca04d
           path: AI-Meter-app
           persist-credentials: false
       - name: Check out state-dynamics-engine
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: donaldtuttle/state-dynamics-engine
-          ref: 8d907d18d03b3454172431f10e7050994970cf16
+          ref: 073a472cd6ebee22097e931007869982c84a1706
           path: state-dynamics-engine
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -47,6 +49,8 @@ jobs:
         run: |
           (cd BlackBox-app && python3 build.py && git diff --exit-code -- index.html)
           python3 R12-app/tools/build-suite.py --meter AI-Meter-app --blackbox BlackBox-app --check
+      - name: Compare the simulator and both token adapters to pinned v1
+        run: node state-dynamics-engine/apps/simulator/batch/check-v1.cjs R12-app/index.html AI-Meter-app/index.html AI-Meter-app/recall.html
       - name: Build the reference Lab
         working-directory: state-dynamics-engine
         run: |
@@ -65,7 +69,7 @@ jobs:
           node R12-app/checks/golden.cjs R12-app/suite.html state-dynamics-engine/apps/simulator/dist "$BROWSER"
           node R12-app/checks/meter.cjs R12-app/suite.html "$BROWSER"
       - name: Verify the shared Batch commit, script hashes and consumer bytes
-        run: python3 AI-Meter-app/tools/attach-batch.py --module state-dynamics-engine/apps/simulator/public/assets/batch.js --commit 8d907d18d03b3454172431f10e7050994970cf16 --check
+        run: python3 AI-Meter-app/tools/attach-batch.py --module state-dynamics-engine/apps/simulator/public/assets/batch.js --commit 073a472cd6ebee22097e931007869982c84a1706 --check
       - name: Test Batch controls, workers, cancellation, fallback and identical replay
         env:
           BROWSER: ${{ matrix.browser }}
