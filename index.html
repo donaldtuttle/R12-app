@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YPUiYrMxRV1+aNPa5AxuQr2qkDmX2Dq6bfaGNqi1qtk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IZLevsvFanQ8QWHjTqUCIvli7R4ydJxyFvS9Y7g1/Bo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0e11">
 <meta name="description" content="Run a 12-dimensional simulation, compare memory on and off, inspect collapses and replay runs in BlackBox. All calculations run locally.">
@@ -2393,6 +2393,20 @@ observer.observe($('field'));observer.observe($('plot'));
             if(performance.now()>=end)return fail();
             requestAnimationFrame(deliver);return;
           }
+          // WebKit applies the parent's frame-src policy to iframe downloads.
+          // Keep the original click and file, but download from the host page.
+          doc.addEventListener('click', event=>{
+            const link=event.target.closest?.('a[download]');
+            if(!link || event.defaultPrevented || current!==frame || !modal.open ||
+               link.protocol!=='blob:' || new URL(link.href).origin!==location.origin)return;
+            event.preventDefault();
+            const download=document.createElement('a');
+            download.href=link.href;
+            download.download=link.download;
+            download.hidden=true;
+            modal.append(download);
+            try{download.click()}finally{download.remove()}
+          },true);
           const transfer=new DataTransfer();
           transfer.items.add(new File([json],name,{type:'application/json'}));
           input.files=transfer.files;

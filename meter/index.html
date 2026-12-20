@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fUJwai2OXlV3GXc1wOGIZLGcCzVGQ3URnoZ2+0O6yOQ='; style-src 'unsafe-inline'; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'"><title>AI Meter · Live Replay</title>
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ClyOZmbhhUqSiPQQIJUBOoUhjObtN6bwY4HWH2kU254='; style-src 'unsafe-inline'; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'"><title>AI Meter · Live Replay</title>
 <style>
 body{background:#081417;color:#e4f3f0;font:16px/1.5 system-ui;margin:4vh auto;width:min(94%,1040px)}h1{font-size:30px;margin:5px 0}small,label{font:13px monospace;color:#9bb9bd}section{padding:18px;background:#102126;border:1px solid #284048;border-radius:15px;margin:14px 0}button,select,textarea{background:#0a171e;border:1px solid #35565d;color:inherit;border-radius:7px;padding:10px;font:inherit;margin:4px 0;max-width:100%}textarea{box-sizing:border-box;width:100%}button{cursor:pointer}button:disabled{opacity:.5}#go{background:#60e4bc;color:#082724;font-weight:700}#status{color:#ffd398}#cards{display:flex;flex-wrap:wrap;gap:24px}b{display:block;color:#6ae6c1;font:23px monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:270px;overflow:auto}svg{width:100%}#rank div{padding:4px;margin:4px;font:14px monospace;overflow-wrap:anywhere}#ex{float:right}
 .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}#seek{accent-color:#60e4bc;flex:1;min-width:110px}#bb{color:#70eac6;margin-left:auto}#check{color:#b2d7ce;margin:6px 0}#pos,#diff{color:#ffd398;font:14px monospace;overflow-wrap:anywhere}#diff:not(:empty){margin:10px 0}
@@ -2008,6 +2008,20 @@ el('demo').onclick()
             if(performance.now()>=end)return fail();
             requestAnimationFrame(deliver);return;
           }
+          // WebKit applies the parent's frame-src policy to iframe downloads.
+          // Keep the original click and file, but download from the host page.
+          doc.addEventListener('click', event=>{
+            const link=event.target.closest?.('a[download]');
+            if(!link || event.defaultPrevented || current!==frame || !modal.open ||
+               link.protocol!=='blob:' || new URL(link.href).origin!==location.origin)return;
+            event.preventDefault();
+            const download=document.createElement('a');
+            download.href=link.href;
+            download.download=link.download;
+            download.hidden=true;
+            modal.append(download);
+            try{download.click()}finally{download.remove()}
+          },true);
           const transfer=new DataTransfer();
           transfer.items.add(new File([json],name,{type:'application/json'}));
           input.files=transfer.files;
