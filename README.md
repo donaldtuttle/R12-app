@@ -36,6 +36,12 @@ Want to change the input instead? Choose **Inspect in BlackBox** and follow the 
 
 **Inspect in BlackBox** passes an in-memory file to the inspector. The simulator passes the entire baseline even when you are viewing an earlier step. AI Meter passes the original simulator session or the selected token baseline, including prompt and token details when recorded. To inspect a different run, export its JSON and choose **Load** in BlackBox. Navigation links alone carry no recording data.
 
+## Open your experiment in R¹²
+
+In BlackBox, choose **Open R¹² app** on a native simulation. The simulator opens at the selected step with the full run available on the timeline. The suite asks before replacing an existing simulator view. Standalone BlackBox opens a new tab.
+
+An active fork opens as a read-only replay. Choose **Open original run** to work with the original simulation at the same step. Use **Audit** in BlackBox to save both paths. The companion links are for navigation. **New R¹² simulation** starts a fresh example when viewing other recording types.
+
 ## Offline and privacy
 
 [Download the single-file suite](https://github.com/donaldtuttle/R12-app/raw/refs/heads/main/suite.html) and open it in a browser with JavaScript enabled. The suite keeps the views together. Export before reloading or closing the page.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IZLevsvFanQ8QWHjTqUCIvli7R4ydJxyFvS9Y7g1/Bo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SpJBzh3nF6MZwiIUEu0s3ApEbqj1YwCfQY2xOu4NH48='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src https://donaldtuttle.github.io/BlackBox-app/; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0e11">
 <meta name="description" content="Run a 12-dimensional simulation, compare memory on and off, inspect collapses and replay runs in BlackBox. All calculations run locally.">
@@ -2082,6 +2082,7 @@ function newRun(seed,config,n){
 }
 let totals=[],events=[];
 function install(data){
+  leaveFork();
   stop();report('');alt=null;
   ({session,initial,steps}=data);
   live=session.snapshot();
@@ -2140,7 +2141,7 @@ function append(stats,row){
     rho:prev.rho+f.rho,conf:prev.conf+f.reflexConf});
 }
 function advance(n){
-  const target=Math.min(live.maxTicks-1,index+n);
+  const target=Math.min((forkView?steps.length:live.maxTicks)-1,index+n);
   while(steps.length<=target){
     const row=session.step();steps.push(row);
     if(row.pulse)report('Pulse applied at step '+row.frame.step+'.');
@@ -2152,18 +2153,19 @@ function advance(n){
   }
   index=target;
   if(live.frameCount!==steps.length)live=session.snapshot();
-  if(index===live.maxTicks-1){stop();report('Session limit reached. Export this run or start another.')}
+  if(index===(forkView?steps.length:live.maxTicks)-1){stop();report(forkView?'End of BlackBox fork.':'Session limit reached. Export this run or start another.')}
   render();
 }
 function stop(){playing=false;clearTimeout(timer);cancelAnimationFrame(redraw);redraw=0}
 function pause(){stop();render()}
 function play(){
   if(playing)return pause();
-  if(busy||index>=live.maxTicks-1)return;
+  if(busy||index>=(forkView?steps.length:live.maxTicks)-1)return;
   playing=true;
   function tick(){
     if(!playing)return;
     advance(1);
+    if(forkView&&index===steps.length-1)return pause();
     if(playing)timer=setTimeout(tick,1000/Number($('speed').value));
   }
   tick();
@@ -2189,9 +2191,9 @@ function listEvents(){
 }
 function render(){
   const row=steps[index]??initial,f=row.frame,stats=totals[index];
-  const tail=index===steps.length-1,full=index===live.maxTicks-1;
+  const tail=index===steps.length-1,full=index===(forkView?steps.length:live.maxTicks)-1;
   const idling=!playing&&tail;
-  const canUpdate=tail&&!full&&!busy;
+  const canUpdate=!forkView&&tail&&!full&&!busy;
   $('run').querySelector('use').setAttribute('href',playing?'#pauseI':'#playI');
   $('run').querySelector('span').textContent=playing?'Pause':tail?'Run':'Replay';
   $('phase').className='tag'+(playing?' live':'');
@@ -2204,7 +2206,8 @@ function render(){
   write('stable',stats?stats.stable+' / '+(index+1):'—');
   write('count',stats?.events??0);
   write('eventCount',events.length);
-  const on=live.config.ablations;
+  const on=forkView&&index>forkView.at?forkView.config.ablations:live.config.ablations;
+  if(forkView)$('stim').value=index>forkView.at?forkView.config.stimulus:live.persistentStimulus;
   write('memory','Recall '+(on.memory?'on':'off')+' · Writes '+(on.summarize?'on':'off'));
   if($('events').open&&$('eventList').dataset.count!==String(events.length)){
     listEvents();$('eventList').dataset.count=events.length;
@@ -2212,7 +2215,7 @@ function render(){
   $('pulse').setAttribute('aria-pressed',live.pulsePending);
   $('pulse').querySelector('span').textContent=live.pulsePending?'Queued':'Pulse';
   for(const id of ['run','step','skip'])$(id).disabled=full||busy;
-  $('inspectBB').disabled=busy||steps.length===0;
+  $('inspectBB').disabled=!!forkView||busy||steps.length===0;
   $('pulse').disabled=!canUpdate||live.pulsePending;
   $('stim').disabled=!canUpdate;
   $('seek').max=String(Math.max(0,steps.length-1));$('seek').value=Math.max(0,index);
@@ -2336,6 +2339,64 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+// A BlackBox fork can change settings mid-session. Replay its inputs locally
+// and check every state hash before showing it. Never export it as native v1.
+let forkView=null
+const sourceBar=document.createElement('div')
+sourceBar.id='sourceBar'
+sourceBar.hidden=true
+sourceBar.style.cssText='margin-bottom:12px;color:#98e0c1;font-size:14px;overflow-wrap:anywhere'
+const sourceLabel=document.createElement('span'),originalButton=document.createElement('button')
+originalButton.textContent='Open original run'
+sourceBar.append(sourceLabel,originalButton)
+$('status').before(sourceBar)
+function leaveFork(){
+ forkView=null
+ sourceBar.hidden=true
+ for(const id of ['compare','export','verify','settings','reset'])$(id).disabled=false
+}
+function replayFork(d,fork){
+ const {inputs,config,at,hashes}=fork
+ if(!Number.isInteger(at)||at<0||at>=d.frameCount||inputs.length!==d.frameCount||hashes.length!==d.frameCount+1)
+  throw Error('Invalid fork range.')
+ const ctx=initCtx(d.runId,d.seedInput,d.config)
+ let p=initPsi(d.psiId,ctx.seed,ctx.config.D)
+ warmStartSelfModel(p,ctx)
+ const changed=initCtx(d.runId,d.seedInput,config).config
+ return inputs.map((stimulus,i)=>{
+  if(!(PERSISTENT_STIMULI.includes(stimulus)||stimulus==='pulse')||(i<=at&&stimulus!==d.stimulusSchedule[i]))throw Error('Invalid fork input.')
+  if(i===at+1)ctx.config=changed
+  ctx.config.stimulus=stimulus
+  const {psi_next,frame,events}=xiStep(p,ctx)
+  p=psi_next
+  const psiHash=hashPsi(p)
+  if(psiHash!==hashes[i+1]||(i<=at&&psiHash!==d.hashes[i+1]))throw Error('Fork mismatch at step '+i+'.')
+  return {stimulus,pulse:stimulus==='pulse',psi:p,psiHash,frame,events}
+ })
+}
+document.addEventListener('open-r12',event=>{
+ event.preventDefault()
+ try{
+  if(busy)throw Error('A file is already loading.')
+  const {session:d,cursor,fork}=JSON.parse(event.detail)
+  const original=restoreSession(d)
+  if(!Number.isInteger(cursor)||cursor<0||cursor>=original.steps.length)throw Error('Selected step unavailable.')
+  const rows=fork?replayFork(d,fork):original.steps
+  install({...original,steps:rows})
+  forkView=fork
+  originalButton.hidden=!fork
+  sourceBar.hidden=false
+  sourceLabel.textContent='BlackBox · '+rows.length+' steps · '+(fork?'Experimental fork after step '+fork.at+' · Replay only. Save an audit in BlackBox to keep it. ':'Original simulation')
+  originalButton.onclick=()=>{const i=index;install(original);inspect(i);report('Original BlackBox session restored.')}
+  if(fork)for(const id of ['compare','export','verify','settings','reset'])$(id).disabled=true
+  inspect(cursor)
+ }catch(err){
+  report('BlackBox experiment could not open. '+err.message+' The previous run is still displayed.',true)
+  clearTimeout(notice)
+ }
+})
+document.documentElement.dataset.acceptR12='1'
+
 newRun('0x51e1d',DEFAULT_CONFIG,96);
 const observer=new ResizeObserver(()=>{
   if(playing&&$('field').clientWidth===0)pause();
