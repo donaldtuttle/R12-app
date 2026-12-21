@@ -57,6 +57,8 @@ A simple check uses a zero vector for every guess. Its error is just the length 
 
 The score includes three probability features and nine token-hash features. The hash features are deterministic and can repeat when tokens repeat. Neither tracking nor coherence measures answer quality. Testing whether stored information helps would require an independent target, such as a held-out continuation of a repeating sequence scored against memory-free forecasts.
 
+The [MEMORY-FORECAST follow-up](../memory-forecast/README.md) tested separate forecast targets, matched feedback controls and partial reminders. The first two tests found no practical forecasting benefit from recall. The later tests distinguish what a reader can extract from what R¹² selects.
+
 ## Audit and replay
 
 The diagnostic state hashes use `toFixed(6)` for latent components, coherence and input energy or strength. Equal hashes alone cannot certify full-precision equality. [BlackBox audit rules](https://github.com/donaldtuttle/BlackBox-app/blob/29e76f3ff78a5ce9a80f84b59c1a78a50097c3de/README.md#audit-and-replay) describe the separate replay checks. Use the same build and browser version to reproduce full-precision CSV checksums. The app flags cross-browser differences. Earlier manifests require their original Batch build.

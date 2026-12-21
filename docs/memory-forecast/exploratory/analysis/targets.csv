@@ -1,0 +1,9 @@
+schedule,request,position,calls,target_wins,mean_best_target,mean_rank,median_rank
+equal,standard,earlier,3976,5,0.978521116,16.28873,16.0
+equal,standard,later,4216,660,0.987331006,6.08610,6.0
+equal,rival,earlier,4216,6,0.977210119,16.21561,16.0
+equal,rival,later,3976,616,0.989676187,5.91977,6.0
+both,standard,earlier,3976,3,0.910625237,16.47711,16.0
+both,standard,later,4216,647,0.985345542,6.16912,6.0
+both,rival,earlier,4216,43,0.973555443,14.75119,15.0
+both,rival,later,3976,940,0.980546192,4.46554,4.0

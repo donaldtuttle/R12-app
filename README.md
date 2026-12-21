@@ -30,6 +30,10 @@ Want to change the input instead? Choose **Inspect in BlackBox** and follow the 
 
 Open **Recall comparison → Batch** in the suite. Choose a primary metric and run the synthetic example. Recall ON and OFF are paired with six controls of matched injection strength. Coherence measures internal alignment and steering. **Input-tracking error (identity forecast)** measures how closely the entering state matches the raw input before recall is added. Neither score establishes that stored content helps on an independent task. [Methods, control results and screenshots](docs/phase-1/README.md) explain why the two can move in opposite directions.
 
+### Can R¹² find a particular experience?
+
+[Read the seven MEMORY-FORECAST studies](docs/memory-forecast/README.md). On synthetic inputs, a separate reader could recover a trace from stored summaries. R¹²'s own lookup often chose recent background instead. The [exploratory analysis of recorded choices](docs/memory-forecast/exploratory/README.md) shows how close the scores were for all 26 summaries.
+
 ## Using the apps
 
 | App | What it opens | What it can do |

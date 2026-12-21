@@ -1,0 +1,12 @@
+{
+  "status": "EXPLORATORY",
+  "manifest_sha256": "7599b6c165c13aaa5ccdce206ba9d8eab75eac56290e07a82e6d5fad382b38bc",
+  "units": 2048,
+  "scores": 6815744,
+  "matched_winners": 262144,
+  "minimum_score": 0.2289083957,
+  "maximum_winner_error": 0.0,
+  "below_threshold": 0,
+  "tied_maxima": 0,
+  "diagnostic_cells_verified": 32
+}
